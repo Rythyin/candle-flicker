@@ -1,0 +1,13 @@
+# 工具与本地缓存目录（不进版本库）
+.workbuddy/
+.sandbox-tmp/
+.dtclaw-srt/
+tmp/
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 误操作产生的空文件（shell 重定向意外的产物）
+\!t.includes(i))

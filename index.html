@@ -69,10 +69,17 @@
     .round-info { font-weight: 800; }
     .phase-info { color: var(--gold); font-size: 13px; text-align: right; }
     .board-wrap { overflow: auto; border-radius: 12px; padding: 4px; background: #0d1115; }
+    /* 坐标轴：列 A—U 在上、行 1—21 在左，与棋盘同宽同高逐格对齐（可关闭） */
+    .board-shell { display: grid; grid-template-columns: 22px minmax(550px, 1fr); grid-template-rows: 16px minmax(0, 1fr); gap: 2px; width: min(100%, 782px); margin: 0 auto; }
+    .board-shell.coords-off { grid-template-columns: minmax(550px, 1fr); grid-template-rows: minmax(0, 1fr); width: min(100%, 760px); }
+    .board-shell.coords-off .axis-corner, .board-shell.coords-off .axis-cols, .board-shell.coords-off .axis-rows { display: none; }
+    .axis-cols { display: grid; grid-template-columns: repeat(21, 1fr); gap: 1px; padding: 0 3px; align-items: end; }
+    .axis-rows { display: grid; grid-template-rows: repeat(21, 1fr); gap: 1px; padding: 3px 0; align-items: center; justify-items: center; }
+    .axis-cols span, .axis-rows span { font-size: 9.5px; line-height: 1; font-weight: 800; color: #93a4b5; text-align: center; user-select: none; }
     .board {
       --owner-0-bg: #ffe1dc; --owner-1-bg: #d9edff; --owner-2-bg: #fff2c2; --owner-3-bg: #e1f5d8;
       display: grid; grid-template-columns: repeat(21, 1fr); grid-template-rows: repeat(21, 1fr);
-      width: min(100%, 760px); min-width: 570px; aspect-ratio: 1; margin: auto;
+      width: 100%; min-width: 570px; aspect-ratio: 1;
       border: 3px solid #000; background: #3e464d; gap: 1px;
     }
     .board.territory-dark {
@@ -330,6 +337,54 @@
     .epoch-choice-name { display: block; font-weight: 900; font-size: 14px; }
     .epoch-choice-tag { font-size: 10px; color: var(--muted); margin-left: 6px; }
     .epoch-choice-text { display: block; font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 4px; }
+    /* ---- 教学关：顶部引导条 + 目标高亮 ---- */
+    .tutorial-bar {
+      display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; padding: 12px 14px;
+      border-radius: 14px; border: 1px solid rgba(242,197,107,.55);
+      background: linear-gradient(180deg, rgba(44,34,18,.97), rgba(24,20,13,.97));
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .tutorial-bar[hidden] { display: none; }
+    .tutorial-step { flex: 0 0 auto; margin-top: 2px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: var(--gold); border: 1px solid rgba(242,197,107,.5); white-space: nowrap; }
+    .tutorial-body { flex: 1 1 auto; min-width: 0; }
+    .tutorial-title { font-family: Georgia, "Songti SC", serif; font-size: 15px; font-weight: 900; color: #ffe7a8; margin-bottom: 3px; }
+    .tutorial-text { font-size: 12.5px; line-height: 1.7; color: #d9ccb2; }
+    .tutorial-text b { color: var(--gold); }
+    .tutorial-actions { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+    .tutorial-target {
+      outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px;
+      animation: tutorialGlow 1.15s ease-in-out infinite; position: relative; z-index: 3;
+    }
+    .cell.tutorial-target { border-radius: 4px; outline-offset: -2px; }
+    .hand .tutorial-target, .card .tutorial-target { outline-offset: -2px; }   /* 手牌容器 overflow:auto 会把外扩描边裁掉，改为内描边 */
+    /* 目标聚焦：大正方形收缩到目标上（独立浮层，避免被 .cell 的 overflow:hidden 裁掉） */
+    .tutorial-focus {
+      position: fixed; pointer-events: none; z-index: 60;
+      border: 3px solid var(--gold); border-radius: 10px;
+      background: rgba(242,197,107,.10);
+      box-shadow: 0 0 0 4px rgba(242,197,107,.22), 0 0 26px rgba(242,197,107,.75);
+      transform-origin: center; opacity: 0;
+    }
+    .tutorial-focus.run { animation: tutorialFocusIn .85s cubic-bezier(.2,.8,.25,1) both; }
+    /* 弹窗里临时显示的步骤讲解（引导条被弹窗遮住时） */
+    .tutorial-inline {
+      margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(242,197,107,.55); background: rgba(60,46,20,.65);
+      color: #e6dcc6; font-size: 12.5px; line-height: 1.7;
+    }
+    .tutorial-inline[hidden] { display: none; }
+    .tutorial-inline b { color: var(--gold); }
+    .tutorial-inline-title { display: block; font-family: Georgia, "Songti SC", serif; font-size: 13.5px; font-weight: 900; color: #ffe7a8; margin-bottom: 3px; }
+    @keyframes tutorialFocusIn {
+      0% { opacity: 0; transform: scale(4.2); }
+      12% { opacity: 1; }
+      55% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+    @keyframes tutorialGlow {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(242,197,107,.5), 0 0 16px rgba(242,197,107,.55); }
+      50% { box-shadow: 0 0 0 6px rgba(242,197,107,.15), 0 0 2px rgba(242,197,107,.2); }
+    }
     @media (max-width: 1050px) {
       .layout { grid-template-columns: 1fr; }
       .side-panel { grid-template-columns: 1fr 1fr; }
@@ -357,13 +412,29 @@
         <div><h1>烛曳之光</h1><div class="subtitle">CANDLE FLICKER · 光与领地的生存对局</div></div>
       </div>
       <div class="top-actions">
+        <button class="btn" id="tutorialBtnTop" title="进入教学关；教学进行中时点击可退出">🎓 教学</button>
+        <button class="btn" id="coordsBtn" title="点击切换棋盘 ABCD / 1234 坐标轴的显示（默认开启）">🔢 坐标轴：开</button>
         <button class="btn" id="territoryBtn">🎨 浅色领地</button>
-        <button class="btn" id="rulesBtn">规则速览</button>
+        <button class="btn" id="rulesBtn">规则详解</button>
         <button class="btn" id="cardsBtn">🃏 手牌详解</button>
         <button class="btn" id="epochCardsBtn">🎴 时代牌</button>
+        <button class="btn" id="exportLogBtn" title="导出从开局到现在的完整日志（界面只显示最近 160 条）">📥 导出日志</button>
         <button class="btn" id="newGameBtn">新对局</button>
       </div>
     </header>
+
+    <section class="tutorial-bar" id="tutorialBar" hidden>
+      <span class="tutorial-step" id="tutorialStep">教学</span>
+      <div class="tutorial-body">
+        <div class="tutorial-title" id="tutorialTitle"></div>
+        <div class="tutorial-text" id="tutorialText"></div>
+      </div>
+      <div class="tutorial-actions">
+        <button class="btn mini-btn" id="tutorialActionBtn" hidden>▶ 演示</button>
+        <button class="btn mini-btn" id="tutorialFinishBtn" hidden>✅ 完成教学</button>
+        <button class="btn mini-btn" id="tutorialSkipBtn">跳过教学</button>
+      </div>
+    </section>
 
     <div class="layout">
       <section class="players-strip">
@@ -386,7 +457,12 @@
           <div class="ember-track"><div class="ember-fill" id="emberFill"></div><div class="ember-tick" id="emberTick" title="纪元起点 8/20"></div></div>
           <span class="ember-value" id="emberValue">8 / 20</span>
         </div>
-        <div class="board-wrap"><div class="board territory-light" id="board" role="grid" aria-label="21乘21游戏棋盘"></div></div>
+        <div class="board-wrap"><div class="board-shell" id="boardShell">
+          <div class="axis-corner"></div>
+          <div class="axis-cols" id="axisCols" aria-hidden="true"></div>
+          <div class="axis-rows" id="axisRows" aria-hidden="true"></div>
+          <div class="board territory-light" id="board" role="grid" aria-label="21乘21游戏棋盘"></div>
+        </div></div>
         <div class="legend">
           <span>🔆 光源</span><span>💧 水源</span><span>🌀 光门</span><span>🔥 火种</span><span>🕳️ 死渊（黑底，地图外圈）</span>
           <span>⚡ 激光</span><span>💡 柔光</span><span>红虚线框 余温</span><span>底色表示领地归属</span><span>悬停激光/柔光可预览作用范围</span>
@@ -397,17 +473,17 @@
         <section class="current-card">
           <div class="current-title"><div class="player-name" id="currentName">等待开局</div><button class="btn mini-btn" id="piecesBtn" title="仅隐藏棋盘上的棋子，便于观察局面，不影响结算">👁️ 隐藏棋子</button><div class="alive-badge" id="turnBadge">未开始</div></div>
           <div class="stats">
-            <div class="stat"><b id="hpStat">—</b><small>亮度</small></div>
-            <div class="stat"><b id="stepStat">—</b><small>步数</small></div>
-            <div class="stat"><b id="lightStat">—</b><small>光源</small></div>
-            <div class="stat"><b id="waterStat">—</b><small>水源</small></div>
+            <div class="stat"><b id="hpStat">—</b><small title="亮度">🕯️</small></div>
+            <div class="stat"><b id="stepStat">—</b><small title="步数">👣</small></div>
+            <div class="stat"><b id="lightStat">—</b><small title="光源">🔆</small></div>
+            <div class="stat"><b id="waterStat">—</b><small title="水源">💧</small></div>
           </div>
           <div class="action-row">
             <button class="btn" id="portalBtn" disabled>🌀 使用光门</button>
             <button class="btn primary" id="endTurnBtn" disabled>结束回合</button>
           </div>
           <div class="action-row" id="epochActions">
-            <button class="btn" id="reverseBtn" disabled title="每局每人一次：手牌稀有度满 13 时可发动，弃掉全部手牌并立刻结束当前时代牌，随后按稀有度决定候选数量（13 → 二选一，每多 1 点多 1 张），由你指定 1 张生效">🔄 破弃</button>
+            <button class="btn" id="reverseBtn" disabled title="破弃不可连续使用（至少间隔 1 张时代牌）：手牌稀有度满 13 时可发动，弃掉全部手牌并立刻结束当前时代牌，随后按稀有度决定候选数量（13 → 二选一，每多 1 点多 1 张），由你指定 1 张生效；破弃换来的时代牌生效期间不能再次发动，翻出下一张时代牌后恢复。冷却只限破弃者本人：其他玩家仍可破弃同一张牌（若其自身不在冷却中）；「噤声」为全局禁令">🔄 破弃</button>
             <button class="btn" id="epochActionBtn" disabled>—</button>
           </div>
           <button class="btn switch-btn on" id="autoEndBtn" disabled title="点击切换：手牌与步数都为 0 时是否自动结束回合">自动结束：开</button>
@@ -425,7 +501,7 @@
         </section>
 
         <section class="log-section">
-          <div class="section-head"><div class="section-title">对局记录</div><div class="section-note">最新事件在上</div></div>
+          <div class="section-head"><div class="section-title">对局记录</div><div class="section-note">最新事件在上 · 导出含完整记录</div></div>
           <div class="log" id="log"></div>
         </section>
       </aside>
@@ -465,7 +541,7 @@
       <div class="setting">
         <label class="setting-label">可变规则</label>
         <div class="toggle-row">
-          <div class="toggle-copy"><b>必须用完步数</b><small>开启后，剩余步数降为 0 才能结束回合。默认关闭，未用步数直接清空。</small></div>
+          <div class="toggle-copy"><b>必须用完步数</b><small>开启后，剩余步数降为 0 才能结束回合；若当前已没有任何能消耗剩余步数的合法移动，则允许直接结束。默认关闭，未用步数直接清空。</small></div>
           <label class="switch"><input type="checkbox" id="mustUseSteps"><span class="slider"></span></label>
         </div>
         <div class="toggle-row" style="margin-top:8px">
@@ -489,22 +565,30 @@
         <small id="aiStatsLine">尚无 AI 对局战绩</small>
         <button class="btn" id="aiStatsReset" style="flex:0 0 auto;padding:5px 10px;font-size:12px">清零</button>
       </div>
-      <div class="dialog-actions"><button class="btn primary" id="startBtn">开始选择光源</button></div>
+      <div class="dialog-actions"><button class="btn" id="tutorialBtn">🎓 基础教学</button><button class="btn" id="tutorialAdvBtn">🌌 进阶教学</button><button class="btn primary" id="startBtn">开始选择光源</button></div>
     </div>
   </div>
 
   <div class="modal" id="rulesModal">
     <div class="dialog wide">
-      <h2>规则速览</h2>
+      <h2>规则详解</h2>
       <div class="rules-content">
         <h3>目标与回合</h3>
         <ul><li>最后存活者获胜。亮度归零、进入死渊，或光源与水源两者全失时死亡。被淘汰玩家的棋子在本回合内半透明留存（不阻碍移动），下一回合消失；扣至负数亮度时面板显示负数。顶部“玩家状态”每张卡片显示亮度、手牌/上限与<b>步数来源</b>（如「步 2/5 = 水源 3 + 站立 1 + 卡牌 1」：前者为本回合剩余/共得，后者为来源构成；其他玩家显示其回合开始可得的步数）。</li><li>回合顺序：持续效果 → 按水源补步数、按光源摸牌 → 自由移动与出牌 → 结束回合。站在光源上每回合恢复 1 亮度、站在水源上每回合额外 +1 步：<b>中立时人人有效，一旦有所属只对所有者生效</b>；而“每拥有 1 个光源摸 1 张”“每拥有 1 个水源基础步数 +1”始终只算自己名下的。</li><li>移动和出牌可交替，出牌数不限。点击上下左右相邻格移动，不消耗斜向移动。</li><li>“手牌与步数为0时自动结束”是对局内可随时调整的开关：点右侧面板“结束回合”下方的<b>自动结束</b>拨钮即可，亮金色为开、深灰为关；默认开启，开局设置里也能设默认值。</li></ul>
         <h3>操作</h3>
-        <ul><li><b>人机对战 / 观战</b>：开始设置可切「本地轮流 / 人机对战 / 🎬 观战」。人机时你执红方、其余席位由 AI 接管；观战时全部席位交给 AI，你可只当观众。AI 会自行选光源、移动、出牌、建造、弃牌并回答归元 / 观星 / 二选一 / 折射 / 增幅场复制；AI 回合内你的点击与按钮全部禁用。右侧「🤖 AI 速度」可切正常 / 快速 / 瞬时，只改节奏不改决策。强度三档：<b>温和</b>不攻击、不破弃；<b>标准</b>会用全部攻防与时代工具；<b>激烈</b>会追猎血量最低的对手（贴其光源/水源格断路）。每位 AI 还可单独设<b>对局倾向</b>（3 人以上分别设置）：<b>利他</b>归元必献、不建激光、不追猎；<b>均衡</b>常规；<b>侵略</b>标准档即追猎、归元少献、见一格敌地就开湮灭场。AI 走位会避让敌方激光覆盖与贴身对手，半血以下优先回自己光源。AI 手牌超上限时会**先用掉再弃掉**（优先蓄光器、其次小移动卡），不会把还能打的牌直接扔掉。AI 回合时棋盘上方会显示它的**意图**（如「使用火种抢 5 格」「前往 H8 的中立光源」），与真实决策同源；观战局结束会在结算弹窗累计战绩。**纪元策略**：黎明抢临时资源、天光站资源放火种并多建蓄光器、黄昏加倍规避激光、长夜远离侵蚀前线并归巢、破晓（非侵略）去接别人光区追求【第二次黎明】。</li></li><li>点击手牌使用；建造牌只能放在棋子脚下的空闲格。手牌标注“亮度 初始/最大”。建造本身不触发“进入”效果：暗点、星点、增幅场只在走入该格时结算（增幅场建好后须离开再走入）。</li><li>移动相关效果只对归属者成立：自己的光路进入 0.5 步、自己的光纤出发 0 步、自己的镜面进入 1 步；反向则按普通规则——走他人光路/光纤算 1 步，进入他人镜面要 3 步。结构中立时（无归属）对所有人一视同仁：中立光路 0.5、中立光纤 0、中立镜面 3。</li><li>站在光门上时点击“使用光门”，普通光门限同分区，且只能使用归自己或中立的光门、只能传送到这类光门；他人的光门对你不可用。中心光门不限分区、所有玩家可用。</li><li>手牌上限为 1，每个蓄光器增加 1。满手牌仍照常摸牌，可暂时超出上限；结束回合前须点击“弃”将手牌减少到不超过上限。进入增幅场时，手牌每超出手牌上限 1 张，其摸牌减少 1 张（最少 0 张）；同一个增幅场对同一玩家每回合只触发一次，重复进入不生效，同回合内先后进入不同增幅场照常生效。</li></ul>
+        <ul><li><b>人机对战 / 观战</b>：开始设置可切「本地轮流 / 人机对战 / 🎬 观战」。人机时你执红方、其余席位由 AI 接管；观战时全部席位交给 AI，你可只当观众。AI 会自行选光源、移动、出牌、建造、弃牌并回答归元 / 观星 / 二选一 / 折射 / 增幅场复制；AI 回合内你的点击与按钮全部禁用。右侧「🤖 AI 速度」可切正常 / 快速 / 瞬时，只改节奏不改决策。强度三档：<b>温和</b>不攻击、不破弃；<b>标准</b>会用全部攻防与时代工具；<b>激烈</b>会追猎血量最低的对手（贴其光源/水源格断路）。每位 AI 还可单独设<b>对局倾向</b>（3 人以上分别设置）：<b>利他</b>归元必献、不建激光、不追猎；<b>均衡</b>常规；<b>侵略</b>标准档即追猎、归元少献、见一格敌地就开湮灭场。AI 走位会避让敌方激光覆盖与贴身对手，半血以下优先回自己光源。AI 手牌超上限时会<b>先用掉再弃掉</b>（优先蓄光器、其次小移动卡），不会把还能打的牌直接扔掉。AI 回合时棋盘上方会显示它的<b>意图</b>（如「使用火种抢 5 格」「前往 H8 的中立光源」），与真实决策同源；观战局结束会在结算弹窗累计战绩。<b>纪元策略</b>：黎明抢临时资源、天光站资源放火种并多建蓄光器、黄昏加倍规避激光、长夜远离侵蚀前线。</li></li><li>点击手牌使用；建造牌只能放在棋子脚下的空闲格。手牌标注“亮度 初始/最大”。建造本身不触发“进入”效果：暗点、星点、增幅场只在走入该格时结算（增幅场建好后须离开再走入）。</li><li>移动相关效果只对归属者成立：自己的光路进入 0.5 步、自己的光纤出发 0 步、自己的镜面进入 1 步；反向则按普通规则——走他人光路/光纤算 1 步，进入他人镜面要 3 步。结构中立时（无归属）对所有人一视同仁：中立光路 0.5、中立光纤 0、中立镜面 3。</li><li>站在光门上时点击“使用光门”，普通光门限同分区，且只能使用归自己或中立的光门、只能传送到这类光门；他人的光门对你不可用。中心光门不限分区、所有玩家可用。</li><li>手牌上限为 1，每个蓄光器增加 1。满手牌仍照常摸牌，可暂时超出上限；结束回合前须点击“弃”将手牌减少到不超过上限。进入增幅场时，手牌每超出手牌上限 1 张，其摸牌减少 1 张（最少 0 张）；同一个增幅场对同一玩家每回合只触发一次，重复进入不生效，同回合内先后进入不同增幅场照常生效。</li></ul>
         <h3>占领与结构</h3>
-        <ul><li>火种影响脚下及上下左右一格；含光源的敌方光区受保护。永久地形不可抹去。深渊与中心光门所在格不可被火种夺取（紫色底色）；深渊建造时强制将其所在格转为中立，即使位于含光源的光区上。火种代价固定 1 点亮度（「完全燃烧」再 +1），且**亮度不足时仍可使用**——1 点亮度使用即燃尽自己，此时手牌上的火种卡会直接红字提示。</li><li>蓄光器建造后归建造者所有，其所在格也会自动染为建造者领地色；激光、柔光同样自动染地。</li><li>结构极性——绝对负面（暗点）：一视同仁损伤所有玩家，即使所属被火种夺取；绝对正面（星点）：一视同仁增益所有玩家；负面（镜面、激光）：不妨碍/不伤害所有者自身，镜面对所有者仅需 1 步进入；正面（光路、光门、光纤、增幅场、蓄光器、柔光）：仅对所有者生效。</li><li>激光、柔光在所有者回合开始结算，范围为曼哈顿距离 2 格，多个结构分别结算。柔光恢复所有者的棋子与其他结构亮度，但不恢复柔光自身。</li><li>结构亮度不能高于表格上限；暗点、星点触发后消失。</li><li>任何亮度变化都会在对应格闪现 0.5 秒反馈：扣亮度闪红边、加亮度闪金边，均带同色光晕；顶部“玩家状态”里该玩家的卡片同步闪同色边框与光晕。连续触发时逐次播放（间隔约 0.14 秒），同一目标的金边与灰边共用一条队列、排队不设上限；排队超过 4 次或金灰交替时单次时长减半为 0.25 秒（只减一次，不叠加）。</li></ul>
+        <ul><li>火种影响脚下及上下左右一格；含光源的敌方光区受保护。永久地形不可抹去。深渊与中心光门所在格不可被火种夺取（紫色底色）；深渊建造时强制将其所在格转为中立，即使位于含光源的光区上。火种代价固定 1 点亮度（「完全燃烧」再 +1），且<b>亮度不足时仍可使用</b>——1 点亮度使用即燃尽自己，此时手牌上的火种卡会直接红字提示。</li><li>蓄光器建造后归建造者所有，其所在格也会自动染为建造者领地色；激光、柔光同样自动染地。</li><li>结构极性——绝对负面（暗点）：一视同仁损伤所有玩家，即使所属被火种夺取；绝对正面（星点）：一视同仁增益所有玩家；负面（镜面、激光）：不妨碍/不伤害所有者自身，镜面对所有者仅需 1 步进入；正面（光路、光门、光纤、增幅场、蓄光器、柔光）：仅对所有者生效。</li><li>激光、柔光在所有者回合开始结算，范围为曼哈顿距离 2 格，多个结构分别结算。柔光恢复所有者的棋子与其他结构亮度，但不恢复柔光自身。</li><li>结构亮度不能高于表格上限；暗点、星点触发后消失。</li><li>任何亮度变化都会在对应格闪现 0.5 秒反馈：扣亮度闪红边、加亮度闪金边，均带同色光晕；顶部“玩家状态”里该玩家的卡片同步闪同色边框与光晕。连续触发时逐次播放（间隔约 0.14 秒），同一目标的金边与灰边共用一条队列、排队不设上限；排队超过 4 次或金灰交替时单次时长减半为 0.25 秒（只减一次，不叠加）。</li></ul>
         <h3>时代模式（默认开启）</h3>
-        <ul><li>世界按<b>纪元</b>推进：黎明 4 节 → 天光 8 节 → 黄昏 4 节 → 长夜 ∞，每局还可在天光↔黄昏之间随机插入 1 节插曲纪元（星 / 遗迹 / 古典）。纪元的推进由顶部<b>蜡烛烬度轨</b>驱动（8→20，每个纪元开始固定为 8/20，白色刻度线即起点）：满 20 立刻进入下一纪元，轮次只作兜底。烬度 +1：每小节开始、使用火种、建造暗点/深渊、结构被摧毁；+2：玩家死亡；−1：在自己光源上结束回合、两名玩家光区首次接壤（每对每局一次）；黄昏纪元所有增量 ×2；每张新时代牌生效时，若烬度高于 17 则锁定为 17（不是增减量）。</li><li>每小节第一轮开始时<b>二选一</b>：从牌堆顶亮 2 张，由<b>最黯淡者</b>（光区格数最少的存活玩家；并列比亮度，仍并列则随机抽选，故开局也有最黯淡者）点选更希望生效的一张——<b>选中那张权重翻倍（2 : 1），最终按权重抽取</b>决定哪张生效、另一张洗回牌堆。每局每人可用一次<b>破弃</b>：当前手牌稀有度合计高于 12 时才能发动（稀有值：白 1 / 蓝 2 / 紫 3 / 黄 5），发动后弃掉全部手牌并立刻结束当前时代牌，<b>随后按稀有度决定"几选一"——恰好 13 二选一，每多 1 点多 1 张候选（14 → 三选一），候选直接从全卡池按当前纪元权重抽取，由破弃者指定 1 张生效（不再抽取）</b>；悬停按钮可看「手牌稀有度 X/13 → 可 N 选 1」（满 13 才可发动）（「噤声」生效时不可用）。时代牌共 33 张，详见顶部「🎴 时代牌」图鉴。</li><li>黎明全卡池可摸，但暗点/星点/激光/柔光/深渊/湮灭场权重减半、火种权重 ×2（并刷新临时脆弱光源与水源），手牌上限 +2；天光全卡池等权开放、蓄光器 1→2、增幅场摸 3→5；黄昏（黄昏法则）熄灭临时资源、激光范围 +1、柔光范围 −1、暗点/深渊伤害 +1、手牌上限 −1；长夜每小节全员亮度上限 −1 并从地图边缘逐节侵蚀（暗点→深渊→死渊）。插曲纪元（天光↔黄昏之间随机 1 节）：星（光源产出减半、星点变硬通货）、遗迹（被毁结构重生、建造摸牌）、古典（步数恒 2、摸牌恒 1、手牌上限恒 1、不限出牌张数，火种只作用于脚下且不消耗亮度）。</li></ul>
+        <ul><li>世界按<b>纪元</b>推进：黎明 4 节 → 天光 8 节 → 黄昏 4 节 → 长夜 ∞，每局还可在天光↔黄昏之间随机插入 1 节插曲纪元（星 / 遗迹 / 古典）。纪元的推进由顶部<b>蜡烛烬度轨</b>驱动（8→20，每个纪元开始固定为 8/20，白色刻度线即起点）：满 20 立刻进入下一纪元，轮次只作兜底。烬度 +1：每小节开始、使用火种、建造暗点/深渊、结构被摧毁；+2：玩家死亡；−1：在自己光源上结束回合、两名玩家光区首次接壤（每对每局一次）；黄昏纪元所有增量 ×2；每张新时代牌生效时，若烬度高于 17 则锁定为 17（不是增减量）。</li><li>每小节第一轮开始时<b>二选一</b>：从牌堆顶亮 2 张，由<b>最黯淡者</b>（光区格数最少的存活玩家；并列比亮度，仍并列则随机抽选，故开局也有最黯淡者）点选更希望生效的一张——<b>选中那张权重翻倍（2 : 1），最终按权重抽取</b>决定哪张生效、另一张洗回牌堆。每人可反复发动<b>破弃</b>，但<b>不可连续使用、至少间隔 1 张时代牌</b>（冷却只限<b>破弃者本人</b>：破弃换来的时代牌生效期间他不能再次发动，翻出下一张时代牌后恢复；<b>其他玩家仍可对这张牌破弃</b>，只要对方自己不在冷却中且稀有度达标；被别人换掉后原破弃者的冷却也一并解除；「噤声」是全局禁令，生效时任何玩家都不能破弃）：当前手牌稀有度合计高于 12 时才能发动（稀有值：白 1 / 蓝 2 / 紫 3 / 黄 5），发动后弃掉全部手牌并立刻结束当前时代牌，<b>随后按稀有度决定"几选一"——恰好 13 二选一，每多 1 点多 1 张候选（14 → 三选一），候选直接从全卡池按当前纪元权重抽取，由破弃者指定 1 张生效（不再抽取）</b>；悬停按钮可看「手牌稀有度 X/13 → 可 N 选 1」（满 13 才可发动）（「噤声」生效时不可用）。时代牌共 33 张，详见顶部「🎴 时代牌」图鉴。</li><li>黎明全卡池可摸，但暗点/星点/激光/柔光/深渊/湮灭场权重减半、火种权重 ×2（并刷新临时脆弱光源与水源），手牌上限 +2；天光全卡池等权开放、蓄光器 1→2、增幅场摸 3→5；黄昏（黄昏法则）熄灭临时资源、激光范围 +1、柔光范围 −1、暗点/深渊伤害 +1、手牌上限 −1；长夜每小节全员亮度上限 −1 并从地图边缘逐节侵蚀（暗点→深渊→死渊）。插曲纪元（天光↔黄昏之间随机 1 节）：星（光源产出减半、星点变硬通货）、遗迹（被毁结构重生、建造摸牌）、古典（步数恒 2、摸牌恒 1、手牌上限恒 1、不限出牌张数，火种只作用于脚下且不消耗亮度）。</li></ul>
+        <h3>插曲纪元详解（🌟 星 / 🏛️ 遗迹 / 📜 古典）</h3>
+        <ul>
+          <li><b>怎么插入</b>：开始设置里「插曲纪元」默认开启；每局从星 / 遗迹 / 古典中随机抽 1 个，固定插在天光与黄昏之间，只持续 1 小节（「新月 / 满月」可把持续节数 ±1，烬度推满 20 也会照常提前结束）。<b>提前一小节公告</b>：进入插曲纪元的前一节（天光最后一节，或烬度推进前当前纪元的最后一节）开始时，日志与顶部提示会预告下一节插入哪个插曲纪元；下一节进入插曲时再公告一次完整法则。插曲期间黎明临时资源不会熄灭——到黄昏纪元开始时才熄灭。</li>
+          <li><b>🌟 星纪元（光源产出减半）</b>：站在光源上<b>不再恢复 1 点亮度</b>（光源的光区保护、按光源数摸牌等照常计算）；走入星点恢复 <b>2 点</b>亮度（其余纪元为 1 点）。<b>每光源摸牌 ×0.5</b>：按「总光源数 × 倍率」<b>整体向下取整</b>后再走全局保底，即 摸牌 = max(1, ⌊光源数 × (1 + 明澈等每光源加算) × 0.5 × 其他倍率⌋)（与「满月」×2、「明澈」每光源 +1 合并计算；被「水天」互换后按水源数照此计算）。例：1 个光源 ⌊1×0.5⌋=0 → 保底摸 1 张；<b>7 个光源 ⌊7×0.5⌋=3 → 摸 3 张</b>。</li>
+          <li><b>🌟 星纪元的 n×n 星点方块</b>：星点是地图上可走入的「星点」结构（由「繁星」等时代牌 / 卡牌生成）。回合开始时检查你<b>所站的格</b>：只要它与某个<b>完整的 n×n 星点方块</b>中任一星点格上下左右相邻（距离 1，即站在方块外围 1 格；方块内每一格都必须是星点；边长 n 只认最大的 n，不叠加，<b>没有上限</b>——6×6 全星点方块按 n=6 结算，最大到棋盘边长 21），则你本回合额外获得 <b>+n 步</b>、<b>立即恢复 n 点亮度</b>（受亮度上限限制），并<b>额外摸 n 张牌</b>。这就是「站在 n×n 星点外围 1 格 = 站在 n 个光源与水源上」并额外赠牌：+n 步相当于 n 个水源、+n 亮度相当于 n 个光源、再额外摸 n 张。例：星纪元下 7 个光源原本折半为 ⌊7×0.5⌋=3 张，站在 2×2 星点方块外围 1 格则 <b>3 + 2 = 5 张</b>。它不消耗星点；站在方块内部且仍与方块星点相邻（例如「石蜡」让星点触发后不消失时）同样满足条件。</li>
+          <li><b>🏛️ 遗迹纪元（被毁结构重生）</b>：整局中任何<b>非永久结构</b>被摧毁（激光、暗点、深渊、光路等）都会按原格记录，同一格多次被毁只记最后一次的结构类型，且记录<b>跨纪元累积</b>（含黎明 / 天光 / 插曲之前被毁的）。进入遗迹纪元的这一节开始（时代牌生效后）一次性结算：每个记录若原格仍为空且无人站立，就在原格以 <b>1 亮度</b>重生（归中立，来源为遗迹纪元）；原格已有结构或有人站则跳过；随后清空记录。<b>被摧毁的脆弱光源（黎明临时光源 / 101 号）重生为永久光源</b>（本纪元特例：重生后是永久光源、没有亮度数值、不可再被摧毁）；星点 / 暗点「触发后消失」不算被毁、不会被记录。此外，本纪元中<b>每建造 1 个结构立刻摸 1 张牌</b>（含卡牌建造与建造类效果，与「新月」的建造摸牌各自独立结算）。</li>
+          <li><b>📜 古典纪元（修道院法则）</b>：<b>步数恒为 2</b>（覆盖水源数量、站在水源上的 +1 及一切步数加成 / 减益，只算 2 步）；<b>摸牌恒为 1</b>（不看光源数量）；<b>手牌上限恒为 1</b>（覆盖蓄光器 / 天光 / 时代牌等所有上限修正，蓄光器在本纪元不再加手牌上限；满手仍照常摸牌，结束回合前须弃到 1 张）；<b>不限出牌张数</b>（但若同时抽到「压制」，仍按压制限每人每回合 2 张）；<b>火种只作用于脚下 0 格</b>（覆盖「完全燃烧」等范围加成，仅脚下 1 格被染）且<b>使用火种不消耗亮度</b>（「完全燃烧」的额外 −1 也一并免除），但使用火种仍照常 +1 烬度，光区保护、火种免疫等规则照常。</li>
+        </ul>
         <p>当前实现为本地轮流对局。玩家死亡后，其领地转为中立，自动归属建筑失效并转为中立。</p>
       </div>
       <div class="dialog-actions"><button class="btn" data-close="rulesModal">返回对局</button></div>
@@ -540,11 +624,47 @@
       </div>
     </div>
   </div>
+  <div class="modal" id="tutorialChoiceModal">
+    <div class="dialog">
+      <h2>🎓 教学关</h2>
+      <p id="tutorialChoiceNote">选择一个教学关。教学使用真实规则的一局（2 人，蓝方为只跳过回合的陪练），按提示一步步操作即可。</p>
+      <div class="copy-options">
+        <button class="epoch-choice-card" id="basicTutorialBtn"><span class="epoch-choice-icon">🌱</span><span><span class="epoch-choice-name">基础教学<span class="epoch-choice-tag">约 2 分钟</span></span><span class="epoch-choice-text">落子选光源、摸牌与步数、移动、只能建在脚下、火种占地、增幅场（走入才触发 · 可复制 1 张）、手牌上限与稀有度、结束回合与补给、胜负条件。</span></span></button>
+        <button class="epoch-choice-card" id="advancedTutorialBtn"><span class="epoch-choice-icon">🌌</span><span><span class="epoch-choice-name">进阶教学<span class="epoch-choice-tag">时代模式</span></span><span class="epoch-choice-text">纪元与烬度轨、时代牌二选一（2:1 加权抽取）、火种推进烬度、破弃与稀有度、在自己光源上结束回合回退烬度。</span></span></button>
+      </div>
+      <div class="dialog-actions"><button class="btn" id="tutorialChoiceCancel">取消</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="tutorialConfirmModal">
+    <div class="dialog">
+      <h2>⚠️ 确认开始教学？</h2>
+      <p id="tutorialConfirmText">开始教学会结束当前对局，且无法恢复。</p>
+      <div class="dialog-actions">
+        <button class="btn" id="tutorialConfirmCancel">取消</button>
+        <button class="btn primary" id="tutorialConfirmOk">确认开始</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="tutorialDoneModal">
+    <div class="dialog">
+      <h2 id="tutorialDoneTitle">🎓 教学完成</h2>
+      <p id="tutorialDoneText"></p>
+      <div class="dialog-actions">
+        <button class="btn" id="tutorialDoneAdvanced">🌌 进入进阶教学</button>
+        <button class="btn primary" id="tutorialDoneClose">返回开局设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tutorial-focus" id="tutorialFocus" aria-hidden="true" hidden></div>
   <div class="toast" id="toast"></div>
 
   <div class="modal" id="epochChoiceModal">
     <div class="dialog">
       <h2>🎴 选择本小节的时代牌</h2>
+      <div class="tutorial-inline" id="epochChoiceTutorial" hidden></div>
       <p id="epochChoiceHint">由最黯淡者点选更希望生效的一张：选中那张权重翻倍（2 : 1），最终由加权抽取决定，另一张洗回牌堆。</p>
       <div class="copy-options" id="epochChoiceOptions"></div>
     </div>
@@ -763,13 +883,13 @@
         mods: { starHealOverride: 2, lightDrawMul: 0.5 },
         flags: { lightHealDisabled: true },
         weight: {},
-        desc: "光源产出减半（站光源不恢复、每光源摸牌向下取整）；星点进入 +2；站在 n×n 星点外围 1 格等价于站在 n 个光源与水源上。"
+        desc: "光源产出减半（站光源不恢复；每光源摸牌 ×0.5 按总张数向下取整、保底至少 1 张）；星点进入 +2；站在 n×n 星点外围 1 格额外 +n 步、恢复 n 点亮度并额外摸 n 张牌（n 按最大完整星点方块边长计，无上限）。"
       },
       ruin: {
         id: "ruin", name: "遗迹纪元", icon: "🏛️", sections: 1, interlude: true,
         mods: {}, flags: {}, weight: {},
         hooks: { sectionStart: "ruinRebuild", build: "ruinBuildDraw" },
-        desc: "所有被摧毁的结构（含本纪元之前被摧毁的）在小节开始时以 1 亮度重生于原格；每建造 1 个结构摸 1 张。"
+        desc: "所有被摧毁的结构（含本纪元之前被摧毁的）在小节开始时以 1 亮度重生于原格，被毁的脆弱光源重生为永久光源；每建造 1 个结构摸 1 张。"
       },
       classic: {
         id: "classic", name: "古典纪元", icon: "📜", sections: 1, interlude: true,
@@ -804,7 +924,7 @@
       { no: 20, id: "deepfreeze", name: "极寒", icon: "❄️", tag: "减益", mods: { fireRangeOverride: 0 }, text: "火种范围变为 0 步（只有脚下一格）" },
       { no: 21, id: "suppress", name: "压制", icon: "⛓️", tag: "减益", mods: { cardsPerTurn: 2 }, flags: { amplifierDisabled: true }, text: "增幅场失效；每人每回合最多出 2 张牌" },
       { no: 22, id: "solarwind", name: "太阳风", icon: "🌬️", tag: "增益", mods: { ownTerritoryCostAdd: -0.5 }, hooks: { sectionStart: "solarWindExpand", turnStart: "solarWindMigrate" }, text: "小节开始每个含光源的光区外扩 1 格；本小节在自己领地格上移动步数 −0.5（最少 0）；水源与光源每轮各有 25% 概率随机迁移 1 格（只搬结构、领地不跟随：搬到空地的资源会暂时无主，须重新染格才能拿回；绝不搬进他人领地）" },
-      { no: 23, id: "pilgrimage", name: "巡礼", icon: "🧭", tag: "特殊", flags: { centerGateAnywhere: true }, text: "中心光门可传送至任意空闲格" },
+      { no: 23, id: "pilgrimage", name: "巡礼", icon: "🧭", tag: "特殊", flags: { centerGateAnywhere: true }, text: "中心光门可传送至任意空闲格；原有光门传送仍然可用（含我方传送门）" },
       { no: 24, id: "silence", name: "噤声", icon: "🤫", tag: "特殊", onFlip: "silence", flags: { noReverse: true }, text: "烬度 −1，且本小节不可使用「破弃」" },
       { no: 25, id: "passflame", name: "传火", icon: "🔥🤲", tag: "增益", action: "passFlame", text: "每回合一次，可弃 1 点亮度传给相邻 1 格内的另一名玩家（对方 +1，受其当前上限）；每成功传一次烬度 −1" },
       { no: 26, id: "firecrown", name: "火冠", icon: "👑🔥", tag: "特殊", hooks: { roundStart: "fireCrownCompute", turnEnd: "fireCrownBurn" }, text: "光区格数最多者成为“执炬者”：免疫火种，受伤害时免疫伤害并亮度 +1（不能免疫死渊），但每回合结束亮度 −1；身份每轮重算。“执炬者”公告字样为金色" },
@@ -862,6 +982,18 @@
       const value = Math.floor(raw);
       const floor = FLOORS[kind];
       return floor === undefined ? value : Math.max(floor, value);
+    }
+    // 每光源摸牌倍率（未取整）：明澈 +1/光源、满月 ×2、星纪元 ×0.5 等先加后乘
+    function lightDrawFactor() {
+      if (!eraMode()) return 1;
+      const override = modOverride("lightDraw");
+      return override !== undefined ? override : (1 + modAdd("lightDraw")) * modMul("lightDraw");
+    }
+    // 每光源摸牌：按光源总数统一向下取整后，再走 draw 修正与 FLOORS.draw 保底（最少 1 张）。
+    // 星纪元 ×0.5：7 光源 → floor(3.5)=3 张（不是逐光源先取整为 0）；1 光源 → 0 → 保底 1 张。
+    function lightDrawCount(count) {
+      const raw = Math.floor(count * lightDrawFactor());
+      return eraMode() ? applyMods("draw", raw) : raw;
     }
     // 修正溯源（§八 数值溯源 UI）：返回 [{label, delta}]
     function modTrace(kind) {
@@ -927,7 +1059,17 @@
       renderEmber();
       if (w.eraId === "longnight") {
         addLog(`🕯️ 烬度满 ${EMBER_MAX}：长夜立刻执行一次上限削减。`);
+        const beforeSum = state.players.filter((p) => p.alive).reduce((n, p) => n + p.baseMaxHp, 0);
         reduceMaxHpAll(`烬度满 ${EMBER_MAX}`);
+        const afterSum = state.players.filter((p) => p.alive).reduce((n, p) => n + p.baseMaxHp, 0);
+        // 全员亮度上限都已在下限 1（无可再削）：改为立刻推进一次侵蚀更替（暗点→深渊→死渊），不额外扣玩家亮度
+        if (afterSum === beforeSum) {
+          addLog(`🕯️ 全员亮度上限已是 1，无可再削：改为立刻推进一次侵蚀更替（暗点→深渊→死渊；不扣玩家亮度）。`);
+          advanceErosion();
+          checkDeaths();
+          if (checkVictory()) return;
+          render();
+        }
       } else if (w.eraId === "daybreak") {
         addLog(`🕯️ 烬度满 ${EMBER_MAX}：破晓纪元不受烬度推进。`);
       } else {
@@ -1005,15 +1147,24 @@
     }
 
     /* ---------------- 时代牌牌堆（§4.1 加权抽取 + 实体牌堆）---------------- */
-    function epochEligible() {
+    function anyPlayerDead() {
+      return !!(state && state.players && state.players.some((p) => !p.alive));
+    }
+    // 某张时代牌在当前局面下是否仍有正权重（供牌堆重建、弃牌候选、预告与实际抽取共用）。
+    // 有玩家死亡后：所有「黎明」标签牌权重清零。
+    function epochCardAllowed(card) {
+      if (!card) return false;
       const eraId = state.world.eraId;
-      return EPOCH_CARDS.filter((card) => {
-        if (eraId === "dawn" && card.tag === "减益") return false;
-        if (eraId === "daybreak" && card.tag !== "增益") return false;
-        return true;
-      });
+      if (eraId === "dawn" && card.tag === "减益") return false;
+      if (eraId === "daybreak" && card.tag !== "增益") return false;
+      if (card.tag === "黎明" && anyPlayerDead()) return false;
+      return true;
+    }
+    function epochEligible() {
+      return EPOCH_CARDS.filter(epochCardAllowed);
     }
     function epochCopies(card) {
+      if (card.tag === "黎明" && anyPlayerDead()) return 0;
       const eraId = state.world.eraId;
       let copies = 3;                                    // 基础份数
       if (eraId === "dawn" && card.tag === "黎明") copies *= 2;
@@ -1041,24 +1192,37 @@
       state.world.epoch.deck = rngShuffle(deck);
       state.world.epoch.discard = [];
     }
+    function epochIdAllowed(id) {
+      return epochCardAllowed(EPOCH_BY_ID[id]);
+    }
     function drawEpochId() {
       const epoch = state.world.epoch;
       if (state.world.eraId === "longnight") {
         // 长夜：抽后洗回，等价于加权随机 + 最近 3 张不重复窗口
         if (!epoch.deck.length) rebuildEpochDeck();
-        const candidates = epoch.deck.filter((id) => !epoch.recent.includes(id));
-        const pool = candidates.length ? candidates : epoch.deck;
+        // 实体牌堆是纪元开始时构建的；玩家死亡后仍可能残留黎明牌，抽取时按最新权重过滤。
+        const usable = epoch.deck.filter(epochIdAllowed);
+        const candidates = usable.filter((id) => !epoch.recent.includes(id));
+        const pool = candidates.length ? candidates : usable;
+        if (!pool.length) { rebuildEpochDeck(); return drawEpochId(); }
         const id = pool[rngInt(pool.length)];
         epoch.recent.push(id);
         while (epoch.recent.length > 3) epoch.recent.shift();
         return id;
       }
-      if (!epoch.deck.length) {                          // 抽空重洗：按当前纪元标签权重重建份数
-        epoch.deck = rngShuffle(epoch.discard.slice());
-        epoch.discard = [];
-        if (!epoch.deck.length) rebuildEpochDeck();
+      let guard = 0;
+      while (guard++ < 200) {
+        if (!epoch.deck.length) {                        // 抽空重洗：只把仍有正权重的弃牌洗回
+          epoch.deck = rngShuffle(epoch.discard.filter(epochIdAllowed));
+          epoch.discard = epoch.discard.filter((id) => !epochIdAllowed(id));
+          if (!epoch.deck.length) rebuildEpochDeck();
+        }
+        const id = epoch.deck.pop();
+        if (!id) continue;
+        if (epochIdAllowed(id)) return id;
+        // 权重已清零的牌从实体牌堆直接剔除，不进弃牌堆，避免重洗时再次出现。
       }
-      return epoch.deck.pop();
+      return null;
     }
     function revealEpochChoice() {
       const w = state.world;
@@ -1106,6 +1270,19 @@
     // 黎明（§3.1）：每小节刷新 5 个脆弱光源 + 5 个水源；无主者消失，有主者固化至黄昏
     function dawnSection() {
       removeUnownedTemporary();
+      if (state.tutorial) {
+        // 进阶教学：固定只刷 1 个临时黎明光源在 E3（无主的，便于“走去抢下 → 火种固化”的演示）
+        const c = TUTORIAL_DAWN_LIGHT.c, r = TUTORIAL_DAWN_LIGHT.r;
+        const taken = state.players.some((p) => p.pos && p.pos.c === c && p.pos.r === r);
+        if (inBoard(c, r) && !structureAt(c, r) && ownerAt(c, r) === null && !taken) {
+          const s = createStructure("light", c, r);
+          s.permanent = false; s.hp = 3; s.maxHp = 3;   // 复用 101 号脆弱光源
+          s.source = "era:dawnLight"; s.persist = false;
+          state.structures[keyOf(c, r)] = s;
+          addLog(`🌅 黎明刷新 1 个临时黎明光源（教学固定位置）：${coord(c, r)}（无主则下节消失，有主可固化至黄昏）。`);
+        }
+        return;
+      }
       spawnDawnResources("era:dawnLight", "light", 5, 8);
       spawnDawnResources("era:dawnWater", "water", 5, 8);
     }
@@ -1491,8 +1668,8 @@
         section: 0, eraSection: 0, nightSections: 0,
         ember: EMBER_START, emberContrib: [], contactedPairs: [],
         erosion: [], ruins: [], afterglow: [], tempWarn: false,
-        epoch: { current: null, next: null, pending: null, deck: [], discard: [], recent: [], chooser: null, pinnedId: null },
-        reverseUsed: state && state.players ? state.players.map(() => false) : [],
+        epoch: { current: null, next: null, pending: null, deck: [], discard: [], recent: [], chooser: null, pinnedId: null, serial: 0 },
+        reverseCooldown: state && state.players ? state.players.map(() => -1) : [],   // 每人上次破弃换来的时代牌序号（等于当前序号时不可再破弃）
         daybreak: { sections: 0, builtBadCount: null, staleSections: 0, everBuiltBad: false },
         watch: { announced: -1, section: -1, echo: null },
         cardsPlayedThisTurn: 0, turnApproachedLight: false, turnStartDist: null,
@@ -1519,7 +1696,21 @@
       addLog(`—— 第 ${w.section} 小节 · ${layer.icon} ${layer.name} 第 ${w.eraSection}/${total} 节 ——`);
       // 黄昏熄灭公告（§3.3）：天光最后一节开始时预告，并让临时黎明光源/水源在地图上开始闪烁
       if (layer.id === "daylight" && w.eraSection === limit) warnTemporaryExtinguish();
+      // 插曲纪元提前一小节公告（§九）：本节是当前纪元最后一节、且下一纪元是插曲时预告
+      if (w.eraSection === limit) {
+        const nextId = w.eraSequence[w.eraIndex + 1];
+        const nextLayer = nextId ? eraLayerOf(nextId) : null;
+        if (nextLayer && nextLayer.interlude) warnInterlude(nextLayer);
+      }
       flipEpochCard();
+    }
+    // 插曲纪元提前一小节公告（§九）：同一插曲只预告一次（避免新月延长纪元导致重复预告）
+    function warnInterlude(nextLayer) {
+      const w = state.world;
+      if (w.interludeWarn === nextLayer.id) return;
+      w.interludeWarn = nextLayer.id;
+      addLog(`🎲 提前预告：下一节将插入插曲纪元 ${nextLayer.icon}${nextLayer.name}（仅持续 1 小节）。${nextLayer.desc}`);
+      toast(`🎲 下一节插曲纪元：${nextLayer.icon}${nextLayer.name}`);
     }
     // 临时黎明资源（source = era:dawnLight / era:dawnWater，含有主已固化的）即将在黄昏熄灭
     function temporaryDawnResources() {
@@ -1593,19 +1784,30 @@
       // 观星锁定：接下来 3 节按锁定顺序直接取用（不再二选一）
       let lockedId = null;
       if (w.stargaze && w.stargaze.pos < w.stargaze.picks.length) {
-        lockedId = w.stargaze.picks[w.stargaze.pos];
-        w.stargaze.pos += 1;
-        if (w.stargaze.pos >= w.stargaze.picks.length) w.stargaze = null;
+        while (w.stargaze && w.stargaze.pos < w.stargaze.picks.length) {
+          const candidate = w.stargaze.picks[w.stargaze.pos];
+          w.stargaze.pos += 1;
+          // 玩家死亡后黎明牌权重清零：锁定序列中轮到这类牌时跳过。
+          if (epochCardAllowed(EPOCH_BY_ID[candidate])) { lockedId = candidate; break; }
+        }
+        if (w.stargaze && w.stargaze.pos >= w.stargaze.picks.length) w.stargaze = null;
       } else {
         w.stargaze = null;
       }
       w.stargazePending = false;
-      w.epoch.pending = lockedId ? [lockedId] : revealEpochChoice();
+      // 教学关按纪元顺序固定翻出良性候选对（黎明/天光/黄昏/长夜各一对），避免随机到会让教学步骤无法进行的牌
+      if (state.tutorial) {
+        w.epoch.tutorialFlip = (w.epoch.tutorialFlip || 0) + 1;
+        const pair = TUTORIAL_EPOCH_PAIRS[Math.min(w.epoch.tutorialFlip - 1, TUTORIAL_EPOCH_PAIRS.length - 1)];
+        w.epoch.pending = lockedId ? [lockedId] : pair.slice();
+      } else {
+        w.epoch.pending = lockedId ? [lockedId] : revealEpochChoice();
+      }
       w.epoch.pinnedId = null;
       if (lockedId) addLog(`🔭 观星锁定的牌如期生效：${EPOCH_BY_ID[lockedId].icon}【${EPOCH_BY_ID[lockedId].name}】。`);
       // 常规小节：最黯淡者点选，选中那张权重翻倍后加权抽取
       w.epoch.picker = "darkest";
-      w.epoch.chooser = darkestPlayer();
+      w.epoch.chooser = state.tutorial ? state.players[0] : darkestPlayer();   // 教学关固定由玩家体验二选一
       if (w.epoch.pending.length <= 1) { chooseEpochCard(0); return; }
       openEpochChoiceModal();
     }
@@ -1633,6 +1835,7 @@
     function applyEpochCard(id, meta = {}) {
       const w = state.world;
       if (!w.epoch.pending) return;
+      w.epoch.serial = (w.epoch.serial || 0) + 1;   // 每生效一张时代牌序号 +1（破弃冷却按它判定）
       const card = EPOCH_BY_ID[id];
       const offered = w.epoch.pending.length;
       w.epoch.pending.forEach((pid) => { if (pid !== id) w.epoch.discard.push(pid); });
@@ -1664,18 +1867,31 @@
       peekNextEpoch();
       // 破弃只是换牌：不得重跑小节结算（否则会多一次基线 +1、长夜多一次侵蚀与上限削减、天光多一次光区并格）
       const abandoned = w.epoch.picker === "abandoner";
+      if (abandoned && chooser && chooser.id !== undefined) {
+        // 破弃冷却：破弃换来的这张时代牌生效期间，该玩家不可再次破弃；翻出下一张时代牌（序号 +1）后恢复
+        w.reverseCooldown[chooser.id] = w.epoch.serial;
+        w.epoch.chooser = null;
+      }
       w.epoch.picker = null;
       if (abandoned) afterCardApplied();
       else afterEpochChosen();
     }
     function peekNextEpoch() {
       const w = state.world;
-      if (w.stargaze && w.stargaze.pos < w.stargaze.picks.length) {
-        w.epoch.next = EPOCH_BY_ID[w.stargaze.picks[w.stargaze.pos]];   // 观星锁定优先
-        return;
+      if (w.stargaze) {
+        // 观星锁定优先；跳过因玩家死亡而权重清零的牌，预告与实际抽牌保持同一口径。
+        for (let i = w.stargaze.pos; i < w.stargaze.picks.length; i++) {
+          const card = EPOCH_BY_ID[w.stargaze.picks[i]];
+          if (epochCardAllowed(card)) { w.epoch.next = card; return; }
+        }
       }
       if (w.eraId === "longnight" || w.eraId === "daybreak" || !w.epoch.deck.length) { w.epoch.next = null; return; }
-      w.epoch.next = EPOCH_BY_ID[w.epoch.deck[w.epoch.deck.length - 1]];
+      // 跳过权重已清零的牌（例如玩家死亡后的黎明牌），给出真正会生效的下一张。
+      for (let i = w.epoch.deck.length - 1; i >= 0; i--) {
+        const card = EPOCH_BY_ID[w.epoch.deck[i]];
+        if (epochCardAllowed(card)) { w.epoch.next = card; return; }
+      }
+      w.epoch.next = null;
     }
     // 小节开始的一次性结算：纪元小节逻辑 + 基线 +1 + 接壤 + 守望者
     function sectionSettlement() {
@@ -1732,26 +1948,36 @@
       w.epoch.current = null;
       recalcCaps("时代牌结束");
       const want = abandonOptionCount(score);
-      const options = drawAbandonOptions(want, endedId);
+      // 教学关：破弃候选固定为 4 张良性牌（狂风/余温/新月/满月），避免随机到「观星 / 火冠」等会打乱后续教学步骤的牌
+      const options = state.tutorial ? TUTORIAL_ABANDON_OPTIONS.slice(0, want) : drawAbandonOptions(want, endedId);
       w.epoch.pending = options;
       w.epoch.pinnedId = null;
       w.epoch.picker = "abandoner";
       w.epoch.chooser = player;
-      addLog(`🔄 ${player.name}破弃：从全卡池按当前纪元权重抽出 ${options.length} 张候选（稀有度 ${score}/${ABANDON_REQUIRED} → ${options.length} 选 1），由本人直接指定生效。`);
+      addLog(`🔄 ${player.name}破弃：从全卡池按${state.tutorial ? "（教学固定候选）" : "当前纪元权重"}抽出 ${options.length} 张候选（稀有度 ${score}/${ABANDON_REQUIRED} → ${options.length} 选 1），由本人直接指定生效。`);
       if (options.length <= 1) { chooseEpochCard(0); return; }
       openEpochChoiceModal();
     }
-    // 破弃（§4.1）：每局每人一次；手牌稀有度合计 > 12 时发动，弃掉全部手牌，立刻结束当前时代牌并重新翻牌
+    // 破弃冷却：破弃换来的新时代牌生效期间（同一张时代牌）该玩家不可再次破弃；
+    // 翻出下一张时代牌后自动恢复 —— 即「破弃不可连续使用，至少间隔 1 张时代牌」。
+    // 冷却按玩家各自计算（reverseCooldown[playerId] 对照该玩家破弃时换来的时代牌序号）：甲破弃换来的这张牌，
+    // 其他玩家仍可对同一张牌发动破弃（只要他们自己不在冷却中）；被换掉后序号前进，甲的冷却也随之解除。
+    function reverseOnCooldown(playerId) {
+      const w = state && state.world;
+      if (!w || !w.epoch || !w.reverseCooldown) return false;
+      return w.reverseCooldown[playerId] === w.epoch.serial;
+    }
+    // 破弃（§4.1）：不可连续使用（至少间隔 1 张时代牌）；手牌稀有度合计 > 12 时发动，弃掉全部手牌，立刻结束当前时代牌并重新翻牌
     function useReverseCard() {
       if (!eraMode() || state.phase !== "play" || state.gameOver || state.transitioning) return;
+      if (!tutorialGuard("reverse")) return;
       const w = state.world;
       const player = currentPlayer();
       if (hasFlag("noReverse")) { toast("「噤声」生效中，本小节不可使用破弃"); return; }
-      if (w.reverseUsed[player.id]) { toast("本局破弃已用过"); return; }
+      if (reverseOnCooldown(player.id)) { toast("破弃不可连续使用：至少间隔 1 张时代牌（翻出下一张时代牌后可再次发动）"); return; }
       if (!player.hand.length) { toast("没有可弃的手牌"); return; }
       const score = handRarityScore(player);
       if (score < ABANDON_REQUIRED) { toast(`手牌稀有度 ${score}/${ABANDON_REQUIRED}，需满 ${ABANDON_REQUIRED} 才能破弃`); return; }
-      w.reverseUsed[player.id] = true;
       const count = player.hand.length;
       player.hand.length = 0;
       addLog(`${player.name}使用破弃：弃掉全部 ${count} 张手牌（稀有度 ${score}/${ABANDON_REQUIRED}）。`);
@@ -1981,18 +2207,30 @@
       ruinRebuild() {
         const w = state.world;
         let n = 0;
+        let perma = 0;
         w.ruins.forEach((item) => {
           const key = keyOf(item.c, item.r);
           if (state.structures[key]) return;
           if (state.players.some((p) => p.pos && p.pos.c === item.c && p.pos.r === item.r)) return;
           const s = createStructure(item.type, item.c, item.r);
-          s.hp = 1;
+          if (s.permanent) {
+            // 被毁的脆弱光源（黎明临时光源 / 101 号）重生为永久光源：永久结构没有亮度数值
+            s.hp = null; s.maxHp = null; s.baseMaxHp = null;
+            perma++;
+          } else {
+            s.hp = 1;
+          }
           s.source = "era:ruin";
           state.structures[key] = s;
           n++;
         });
         w.ruins = [];
-        if (n) addLog(`🏛️ 遗迹纪元：${n} 个被摧毁的结构以 1 亮度重生于原格。`);
+        if (n) {
+          const parts = [];
+          if (n - perma) parts.push(`${n - perma} 个结构以 1 亮度重生`);
+          if (perma) parts.push(`${perma} 个脆弱光源重生为永久光源`);
+          addLog(`🏛️ 遗迹纪元：${n} 个被摧毁的结构重生于原格（${parts.join("，")}）。`);
+        }
       },
       ruinBuildDraw(payload) {
         if (!payload || !payload.player) return;
@@ -2134,12 +2372,12 @@
       render();
       beginTurn();
     }
-    // 星纪元（§九）：找出与玩家所站格四邻相接的最大全星点 n×n 方块，返回 n（无则 0）
+    // 星纪元（§九）：找出与玩家所站格四邻相接的最大全星点 n×n 方块，返回 n（无则 0；无上限，最大按棋盘边长 SIZE）
     function starBlockBonus(pos) {
       if (!pos) return 0;
       const isStar = (c, r) => { const s = structureAt(c, r); return !!s && s.type === "star"; };
       let best = 0;
-      for (let n = 4; n >= 1 && best < n; n--) {
+      for (let n = SIZE; n >= 1 && best < n; n--) {
         for (let r = 0; r + n <= SIZE; r++) {
           for (let c = 0; c + n <= SIZE; c++) {
             let full = true;
@@ -2160,6 +2398,7 @@
     }
     let territoryMode = "light";
     let piecesVisible = true;
+    let coordsVisible = true;   // ABCD / 1234 坐标轴默认开启
     let nextCardId = 1;
     let state = null;
     let toastTimer = null;
@@ -2401,9 +2640,9 @@
       };
       // 时代模式（§六，默认开）：关闭则 state.world 为 null，完全退回《游戏规则.md》原规则
       if (opts.eraMode !== false) {
-        state = game;                 // initWorld 的 rng 与 reverseUsed 需要 state 上下文
+        state = game;                 // initWorld 的 rng 与 reverseCooldown 需要 state 上下文
         game.world = initWorld(opts);
-        game.world.reverseUsed = game.players.map(() => false);
+        game.world.reverseCooldown = game.players.map(() => -1);
         rebuildEpochDeck();
       }
       return game;
@@ -2422,10 +2661,64 @@
       if (!state.logTone) state.logTone = [];
       state.log.unshift(text);
       state.logTone.unshift(tone || inferLogTone(text));
-      if (state.log.length > 80) {
-        state.log.length = 80;
-        state.logTone.length = 80;
+      // 完整日志保留在 state.log，界面渲染时只取最近 N 条；导出功能可拿到整局记录。
+    }
+
+    function gameModeLabel() {
+      if (!state) return "—";
+      const aiCount = state.players.filter((p) => p.isAI).length;
+      if (aiCount === state.players.length) return "观战";
+      if (aiCount > 0) return "人机对战";
+      return "本地轮流";
+    }
+    function logExportFileName() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `烛曳之光-对局日志-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.txt`;
+    }
+    // 导出用文本：头部给出种子/纪元/小节/当前与待选时代牌，正文是完整日志（时间正序）。
+    function buildLogExportText() {
+      if (!state) return "";
+      const w = state.world;
+      const lines = [];
+      lines.push("烛曳之光 · 对局日志");
+      lines.push("================================");
+      lines.push(`导出时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
+      lines.push(`对局模式：${gameModeLabel()} · 玩家人数：${state.playerCount}`);
+      lines.push(`规则：${state.mustUseSteps ? "必须用完步数" : "无需用完步数"} · ${state.autoEndTurn ? "手牌与步数为0自动结束" : "不自动结束"}${w ? "" : " · 时代模式：关"}`);
+      lines.push(`玩家：${state.players.map((p) => `${p.name}${p.isAI ? "（AI）" : ""}${p.alive ? "" : "（已淘汰）"}`).join("、")}`);
+      if (w) {
+        const era = currentEra();
+        lines.push(`种子：${w.seed}`);
+        lines.push(`纪元：${era.icon}${era.name} · 第 ${w.section} 小节（纪元第 ${w.eraSection} 节） · 第 ${state.round} 轮`);
+        lines.push(`当前时代牌：${w.epoch.current ? `${w.epoch.current.icon}【${w.epoch.current.name}】#${w.epoch.current.no} ${w.epoch.current.tag}` : "（无）"}`);
+        lines.push(`下一张预告：${w.epoch.next ? `${w.epoch.next.icon}【${w.epoch.next.name}】` : "（无）"}`);
+        if (w.epoch.pending && w.epoch.pending.length) {
+          lines.push(`待选时代牌：${w.epoch.pending.map((id) => (EPOCH_BY_ID[id] ? `${EPOCH_BY_ID[id].icon}【${EPOCH_BY_ID[id].name}】` : id)).join(" / ")}`);
+        }
+        lines.push(`烬度：${w.ember}/${EMBER_MAX}`);
+      } else {
+        lines.push(`当前：第 ${state.round} 轮 · ${state.phase === "setup" ? "布局中" : "对局中"}`);
       }
+      lines.push(`状态：${state.gameOver ? "对局已结束" : state.phase === "setup" ? "等待布局" : "对局进行中"}`);
+      lines.push("");
+      lines.push(`完整日志（时间正序：最早 → 最新，共 ${state.log.length} 条）`);
+      lines.push("--------------------------------");
+      for (let i = state.log.length - 1; i >= 0; i--) lines.push(state.log[i]);
+      return lines.join("\r\n");
+    }
+    function exportGameLog() {
+      if (!state) { toast("请先开始对局"); return; }
+      const blob = new Blob(["\ufeff", buildLogExportText()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = logExportFileName();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`已导出完整日志（${state.log.length} 条）`);
     }
 
     function toast(text) {
@@ -2543,6 +2836,7 @@
       const player = currentPlayer();
       const index = player.hand.findIndex((card) => card.uid === uid);
       if (index < 0) return;
+      if (!tutorialGuard("discard", player.hand[index])) return;
       const [card] = player.hand.splice(index, 1);
       addLog(`${player.name}弃置${cardDef(card).name}。`);
       resolveAfterAction();
@@ -2796,6 +3090,8 @@
       if (eraMode()) {
         emberDelta(2, null, "玩家死亡");
         emit("death", { player });
+        // 玩家死亡会令「黎明」牌权重清零，立即刷新下一张预告（若原本预告的是黎明牌）。
+        peekNextEpoch();
       }
     }
 
@@ -2865,6 +3161,7 @@
     // 记录一局结果（每个 state 只记一次）
     function recordAIResult(winnerIds) {
       if (!state || state.statsRecorded) return;
+      if (state.tutorial) return;                 // 教学局不计入 AI 战绩
       if (!state.players.some((p) => p.isAI)) return;
       state.statsRecorded = true;
       aiStats.games += 1;
@@ -2962,6 +3259,33 @@
       return movementCost(player.pos, { c, r }) <= state.steps + 0.0001;
     }
 
+    // 「必须用完步数」下，玩家是否真的还有办法消耗剩余步数。
+    // 0 步移动（己方光纤等）不会减少剩余步数，不能解除封锁；但只要存在正消耗的合法移动就必须走完。
+    // 先沿 0 步移动可达格做一次小范围搜索，避免玩家被“只剩 0.5 步、脚下却还有一条己方光纤”卡死。
+    function hasSpendableStepMove() {
+      const player = currentPlayer();
+      if (!player || !player.pos || state.steps <= 0) return false;
+      const seen = new Set([keyOf(player.pos.c, player.pos.r)]);
+      const queue = [{ c: player.pos.c, r: player.pos.r }];
+      while (queue.length) {
+        const cur = queue.shift();
+        for (const [nc, nr] of neighbors(cur.c, cur.r)) {
+          if (occupiedByOther(nc, nr)) continue;
+          const cost = movementCost(cur, { c: nc, r: nr });
+          if (cost > 0 && cost <= state.steps + 0.0001) return true;
+          if (cost === 0) {
+            const k = keyOf(nc, nr);
+            if (!seen.has(k)) { seen.add(k); queue.push({ c: nc, r: nr }); }
+          }
+        }
+      }
+      return false;
+    }
+    // 仅当仍有能真正消耗步数的合法移动时，才拦截“结束回合”；否则放行，避免 0.5 步等边界卡死。
+    function mustUseStepsBlocked() {
+      return !!(state.mustUseSteps && state.steps > 0 && hasSpendableStepMove());
+    }
+
     function triggerEntry(player, structure) {
       if (!structure || !player.alive) return;
       if (structure.type === "dark") {
@@ -3043,18 +3367,7 @@
       if (!mirrorJump && source.type !== "gate" && source.type !== "centerGate") return [];
       if (!mirrorJump && !gatesShared && !effectApplies(source, player.id)) return [];
       const sourceRegion = state.regions[indexOf(source.c, source.r)];
-      // 巡礼（#23）：中心光门可传送至任意空闲格
-      if (source.type === "centerGate" && eraMode() && hasFlag("centerGateAnywhere")) {
-        const free = [];
-        for (let r = 1; r < SIZE - 1; r++) {
-          for (let c = 1; c < SIZE - 1; c++) {
-            if (structureAt(c, r) || occupiedByOther(c, r)) continue;
-            free.push({ c, r, freeCell: true });
-          }
-        }
-        return free;
-      }
-      return Object.values(state.structures).filter((s) => {
+      const targets = Object.values(state.structures).filter((s) => {
         if (s === source) return false;
         if (mirrorJump) { if (s.type !== "gate") return false; }
         else if (s.type !== "gate" && s.type !== "centerGate") return false;
@@ -3063,11 +3376,22 @@
         if (regionsIgnored) return true;
         return source.type === "centerGate" || state.regions[indexOf(s.c, s.r)] === sourceRegion;
       });
+      // 巡礼（#23）：中心光门可传送至任意空闲格——在原有光门目标之外追加，不替换。
+      // 否则会连自己/可用的传送门都无法传送，巡礼反而比普通中心光门更弱。
+      if (source.type === "centerGate" && eraMode() && hasFlag("centerGateAnywhere")) {
+        for (let r = 1; r < SIZE - 1; r++) {
+          for (let c = 1; c < SIZE - 1; c++) {
+            if (structureAt(c, r) || occupiedByOther(c, r)) continue;
+            targets.push({ c, r, freeCell: true });
+          }
+        }
+      }
+      return targets;
     }
 
     function teleportTo(c, r) {
       const target = portalTargets().find((s) => s.c === c && s.r === r);
-      if (!target) { toast("该光门不在可传送范围内"); return; }
+      if (!target) { toast("该目标不在可传送范围内"); return; }
       const player = currentPlayer();
       const from = { ...player.pos };
       player.pos = { c, r };
@@ -3083,6 +3407,7 @@
       if (index < 0) return;
       const card = player.hand[index];
       const def = cardDef(card);
+      if (!tutorialGuard("play", def)) return;
       if (eraMode()) {
         // 压制（#21）每人每回合最多出 2 张；古典纪元限 1 张
         const limit = modDirect("cardsPerTurn");
@@ -3158,7 +3483,12 @@
         let best = null, bestV = -Infinity;
         cards.forEach((card) => { const v = aiCardValue(cardDef(card), player); if (v > bestV) { bestV = v; best = card; } });
         const overCap = player.hand.length >= handCap(player.id);
-        if (best && bestV >= 2 && !(overCap && bestV < 5)) {
+        // 满手时复制会挤掉手里最不值钱的那张：只要复制来的牌比它更值就值得复制
+        // （旧规则一律要求 ≥5，手里全是暗点/深渊这类 1 分废牌时会把 3~4 分的好牌白白放弃）
+        let worstV = Infinity;
+        if (overCap) player.hand.forEach((card) => { const v = aiCardValue(cardDef(card), player); if (v < worstV) worstV = v; });
+        const worthCopy = best && bestV >= 2 && (!overCap || bestV >= 5 || bestV >= worstV + 1.5);
+        if (worthCopy) {
           player.hand.push({ ...best, uid: nextCardId++ });
           addLog(`🤖 ${player.name}（AI）复制了${cardDef(best).name}。`, "gold");
         } else {
@@ -3286,21 +3616,24 @@
         addLog(`${player.name}站在水源上，额外恢复 1 步。`);
       }
       // 星纪元：站在 n×n 星点外围 1 格等价于站在 n 个光源与水源上（§九）
+      let starDrawBonus = 0;
       if (eraMode() && state.world.eraId === "star") {
         const n = starBlockBonus(player.pos);
         if (n > 0) {
           baseSteps += n;
           gain.star += n;
           healPlayer(player, n);
-          addLog(`🌟 星纪元：${player.name}站在 ${n}×${n} 星点外围 1 格，等价于 ${n} 个光源与水源。`);
+          starDrawBonus = n;
+          addLog(`🌟 星纪元：${player.name}站在 ${n}×${n} 星点外围 1 格，额外 +${n} 步、恢复 ${n} 点亮度并额外摸 ${n} 张（等价于 ${n} 个光源与水源）。`);
         }
       }
+      state.starDrawBonus = starDrawBonus;
       state.steps = applyMods("steps", baseSteps);
       gain.total = state.steps;
       state.stepGain = gain;
-      const perLight = eraMode() ? applyMods("lightDraw", 1) : 1;   // 明澈 +1、满月 ×2、星纪元 ×0.5
       const lightCount = swapped ? ownedStructures(player.id, "water").length : effectiveLightCount(player.id);
-      drawCards(player, eraMode() ? applyMods("draw", lightCount * perLight) : lightCount * perLight, "摸牌");
+      // 每光源摸牌：明澈 +1/光源、满月 ×2、星纪元 ×0.5；按总数统一向下取整后再走 draw 修正与保底 ≥1（§九）
+      drawCards(player, lightDrawCount(lightCount) + starDrawBonus, "摸牌");
       if (eraMode()) emit("turnStart", { player });
       // turnStart 钩子会改动局面（太阳风搬资源 / 外扩领地），可能让玩家当场失去全部光源与水源：
       // 该判定必须在钩子之后再做一次，否则他会带着 0 份资源行动一整回合才在下一轮被清算。
@@ -3320,6 +3653,7 @@
         aiKick(600);
         return;
       }
+      state.turnSeq = (state.turnSeq || 0) + 1;   // 回合正式开始计数（教学关用来等待“补给完成”的时机）
       render();
       maybeAutoEndTurn();
       aiKick();
@@ -3359,6 +3693,7 @@
 
     function endTurn() {
       if (state.phase !== "play" || state.gameOver || state.transitioning) return;
+      if (!tutorialGuard("endTurn")) return;
       clearAutoEnd();
       const player = currentPlayer();
       const cap = handCap(player.id);
@@ -3366,7 +3701,7 @@
         toast(`手牌超出上限 ${player.hand.length - cap} 张，请先弃牌至 ${cap} 张以内`);
         return;
       }
-      if (state.mustUseSteps && state.steps > 0) {
+      if (mustUseStepsBlocked()) {
         toast(`可变规则已启用：还剩 ${state.steps} 步必须用完`);
         return;
       }
@@ -3389,6 +3724,7 @@
       amplifier: 3, road: 2, fiber: 2, gate: 1, star: 1, wall: 1, dark: 1, abyss: 1
     };
     let aiTimer = null;
+    const AI_ACTION_FUSE = 80;                           // 保险丝：单回合原子动作上限（防异常循环，不是玩法限制）
     let aiSpeed = 1;                                     // 1 正常 / 0.35 快速 / 0 瞬时（不改变任何决策）
 
     function aiLevelValue() { return AI_LEVELS[(state && state.aiLevel) || "normal"] ?? 1; }
@@ -3470,11 +3806,20 @@
       if (awaitingChoice()) { if (aiAnswerWaiting()) aiKick(380); return; }
       const p = currentPlayer();
       if (!p || !p.alive || !p.isAI) return;
+      // 教学陪练：不做任何决策，只跳过回合（手牌超上限时先自动弃到上限）
+      if (state.tutorial) {
+        let guard = 0;
+        while (p.hand.length > handCap(p.id) && guard++ < 20) p.hand.pop();
+        state.steps = 0;
+        endTurn();
+        return;
+      }
       if (state.transitioning) { aiKick(420); return; }
       aiClearReachMemo();          // 一次 tick 只做一个原子动作，局面在此之前不会变
-      // 保险丝：任何异常循环都在 30 个原子动作内强制收束，绝不把人类卡在 AI 回合
+      // 保险丝：任何异常循环都在 AI_ACTION_FUSE 个原子动作内强制收束，绝不把人类卡在 AI 回合。
+      // 阈值不能太紧：增幅场一次摸 3~5 张、光之祝福 +15 步，正常回合（出牌/移动/弃牌各算一次）就可能 30+ 动作。
       state.aiActionsThisTurn = (state.aiActionsThisTurn || 0) + 1;
-      if (state.aiActionsThisTurn > 30) {
+      if (state.aiActionsThisTurn > AI_ACTION_FUSE) {
         addLog(`🤖 ${p.name}（AI）行动次数异常，强制结束回合。`, "gold");
         let guard = 0;
         while (p.hand.length > handCap(p.id) && guard++ < 20) discardCard(p.hand[0].uid);
@@ -3490,6 +3835,14 @@
     function aiSetupTick() {
       const p = state.players[state.setupPlayer];
       if (!p || !p.isAI) return;
+      // 教学关：陪练固定落在 R18 光源（若玩家已选走则顺延），避免随机选点打乱教学局面
+      if (state.tutorial) {
+        const spot = tutorialBlueSpot();
+        if (spot) {
+          selectInitialLight(spot.c, spot.r);
+          return;
+        }
+      }
       const lights = Object.values(state.structures).filter((s) => s.type === "light" && ownerAt(s.c, s.r) === null);
       if (!lights.length) {
         // 兜底：没有任何中立光源可选（理论上 8 盏 > 4 人，但时代/太阳风可能搬走或摧毁）。
@@ -3641,12 +3994,15 @@
     // 规则：有 real ≥ 3 的落点时必须只用真实收益；real = 0 而 virtual 很高时，才把"明知被保护仍烧"当成一次决策。
     function aiFireScore(p, c, r) {
       const claims = fireClaims(p, c, r);
+      const profile = aiEraProfile();
       let real = 0;
       claims.forEach(({ structure: s, previous }) => {
         let w = 1;
         if (s && s.type === "light") w = 6;
         else if (s && s.type === "water") w = 5;
         else if (s) w = 2;
+        // 黎明：临时资源染上即固化（黄昏前一直有效）→ 同样的火种优先抢它们（画像 tempRes ×2.2）
+        if (s && (s.source === "era:dawnLight" || s.source === "era:dawnWater") && profile.tempRes > 1) w *= profile.tempRes;
         if (previous !== null) w += 0.5;
         real += w;
       });
@@ -3854,6 +4210,138 @@
       });
       return best;
     }
+    // ===== 增幅场（#66）：中立或自己名下的增幅场 = 一步换「额外摸牌 + 复制一张」 =====
+    // 判定与 triggerEntry 同源：归属可生效（effectApplies）、未被「压制」、本回合未对该场触发过。
+    function aiAmpTriggerable(p, s) {
+      if (!s || s.type !== "amplifier" || !p) return false;
+      if (eraMode() && hasFlag("amplifierDisabled")) return false;
+      if (!effectApplies(s, p.id)) return false;
+      return !(state.amplifierTriggeredThisTurn || []).includes(keyOf(s.c, s.r) + "|" + p.id);
+    }
+    // 现在踏进去实际能摸几张（与 triggerEntry 同源：手牌每超上限 1 张，摸牌 −1，最少 0）
+    function aiAmpDrawCount(p) {
+      const base = eraMode() ? applyMods("amplifierDraw", 3) : 3;
+      const over = Math.max(0, p.hand.length - handCap(p.id));
+      return Math.max(0, base - over);
+    }
+    // 踩一次增幅场的估值：摸到的牌按平均牌值折算，能复制再算一张；手牌已超上限时复制更容易被放弃
+    function aiAmpBenefit(p) {
+      const draw = aiAmpDrawCount(p);
+      if (draw <= 0) return 0;
+      const over = Math.max(0, p.hand.length - handCap(p.id));
+      return draw * 2.6 + (over > 0 ? 1.2 : 2.2);
+    }
+    // 本回合「真正走得到」的最佳增幅场；没有、或路费不划算返回 null。
+    // 不借用 aiReachSet 的按 tick 缓存：出牌 / 寻路 / 意图都会调到这里，直接按当前局面算最稳。
+    function aiAmpGoal(p) {
+      if (!p.pos) return null;
+      const benefit = aiAmpBenefit(p);
+      if (benefit <= 0) return null;
+      const amps = Object.values(state.structures).filter((s) => aiAmpTriggerable(p, s) && !(s.c === p.pos.c && s.r === p.pos.r));
+      if (!amps.length) return null;
+      const reach = aiReachable(p, aiMoveBudget(p, false));
+      const threatMul = aiEraProfile().threat;
+      let best = null, bestScore = 0;
+      amps.forEach((s) => {
+        const cost = reach.get(keyOf(s.c, s.r));
+        if (cost === undefined) return;                 // 本回合预算内走不到：不追
+        const score = benefit - cost * 0.9 - aiThreatAt(p, s.c, s.r) * 2 * threatMul;
+        if (score > bestScore) { bestScore = score; best = { c: s.c, r: s.r }; }
+      });
+      return best;
+    }
+    // 站在尚未触发的增幅场上（几乎总是刚在脚下建成的——建造不触发进入，见 §4.2）：
+    // 找一个「退出去、还能走回来」的相邻格。返回 null 表示步数不够 / 无路可退。
+    // 退出的那一步会触发「进入」效果：不踩暗点/深渊（白掉血），也不踩星点（白吃回血）。
+    function aiAmpExitCell(p) {
+      if (!p.pos) return null;
+      let best = null, bestScore = Infinity;
+      neighbors(p.pos.c, p.pos.r).forEach(([c, r]) => {
+        if (state.players.some((q) => q.alive && q.id !== p.id && q.pos && q.pos.c === c && q.pos.r === r)) return;
+        const s = structureAt(c, r);
+        if (s && (s.type === "deathAbyss" || s.type === "dark" || s.type === "abyss" || s.type === "star")) return;
+        if (aiTerrainLoss(p, s) >= p.hp) return;        // 退出去这一步不能把自己送掉
+        const outCost = movementCost(p.pos, { c, r }, p.id);
+        if (outCost > state.steps + 1e-4) return;
+        const backCost = movementCost({ c, r }, p.pos, p.id);
+        if (state.steps + 1e-9 < outCost + backCost) return;   // 来回都付不起
+        if (state.steps - outCost <= 1e-9) return;      // 退出去后还得有步数走回来（也避免被自动结束回合截胡）
+        const score = outCost + backCost + aiThreatAt(p, c, r) * 2 - (ownerAt(c, r) === p.id ? 0.3 : 0);
+        if (score < bestScore) { bestScore = score; best = { c, r }; }
+      });
+      return best;
+    }
+    function aiAmpLoopReady(p) {
+      if (!p.pos) return false;
+      // 半血以下先自保（与 aiPreferredGoal 的 hurt 分支同口径）：不为回头触发增幅场耽误回血
+      if (p.hp <= Math.max(2, Math.ceil(p.maxHp / 2))) return false;
+      const here = structureAt(p.pos.c, p.pos.r);
+      if (!aiAmpTriggerable(p, here)) return false;
+      return aiAmpDrawCount(p) >= 1 && !!aiAmpExitCell(p);
+    }
+    // 先退到相邻格；下一拍 aiAmpGoal 会把棋子领回脚下这座增幅场并真正触发它。
+    function aiAmpLeaveStep(p) {
+      if (!aiAmpLoopReady(p)) return false;
+      const out = aiAmpExitCell(p);
+      if (!out) return false;
+      const trail = state.aiTrail || (state.aiTrail = []);
+      trail.push(keyOf(out.c, out.r));
+      movePlayer(out.c, out.r);
+      return true;
+    }
+    // ===== 落脚点收益：光源 / 水源 / 星点到底值不值得走过去 =====
+    // 没有火种时，走到中立光源上什么也不会发生（不能染色、不产牌、满血也不回血）；
+    // 所以这里只认「站上去真的会生效」的收益，收益抵不过路费就不去（返回 null，留在原地）：
+    //   光源（自己或中立，且当前纪元光源仍回血）：下回合开始回 1 点亮 —— 只在缺血时有价
+    //   自己名下的光源：时代模式下结束回合压 1 点烬度；长夜 / 下一张长夜时「归巢」
+    //   长影（#32）：本回合不靠近最近光源、回合结束 −1 亮度（站在光源上可免）→ 任何光源都有价值
+    //   水源（自己或中立）：下回合开始 +1 步 —— 相当于站桩每回合多 1 步，只够抵几步路费
+    //   星点：走上去立刻回血（缺血时）
+    // 别人名下的光源 / 水源：站上去没有任何效果（长影下的光源除外），不列入候选。
+    function aiRestGoal(p) {
+      if (!p.pos) return null;
+      const profile = aiEraProfile();
+      const hurt = p.hp <= Math.max(2, Math.ceil(p.maxHp / 2));
+      const missing = Math.max(0, p.maxHp - p.hp);
+      const lightHeals = !(eraMode() && hasFlag("lightHealDisabled"));   // 星纪元：光源不再回血
+      const epoch = eraMode() ? currentEpoch() : null;
+      const longShadow = !!(epoch && epoch.id === "longshadow");          // 长影生效中：靠近/站上光源可免 −1
+      const shadowNeed = longShadow && nearestLightDistance(p.pos) > 0;
+      let best = null, bestScore = 0;
+      Object.values(state.structures).forEach((s) => {
+        if (s.type !== "light" && s.type !== "water" && s.type !== "star") return;
+        const owner = ownerAt(s.c, s.r);
+        const mine = owner === p.id;
+        if (owner !== null && !mine && !(longShadow && s.type === "light")) return;   // 别人名下：白跑（长影下仍可借灯避罚）
+        if (state.players.some((q) => q.alive && q.id !== p.id && q.pos && q.pos.c === s.c && q.pos.r === s.r)) return;
+        let base = 0;
+        if (s.type === "star") {
+          if (missing > 0) base = starHealGain() * 4;
+        } else if (s.type === "light") {
+          if (lightHeals && missing > 0) base += 4.5;                     // 下回合开始回 1 点亮
+          if (shadowNeed) base += 3.5;                                    // 长影：走到灯上结束回合免掉 −1 亮度
+          if (mine) {
+            if (eraMode()) base += 1.5;                                   // 在自己光源上结束回合：烬度 −1
+            const farFromHome = distance(p.pos, s) > 5;
+            if (profile.home && (hurt || farFromHome)) base += profile.home * 6;   // 长夜归巢
+          }
+        } else {
+          if (owner !== null && !mine) return;                            // 别人名下的水源：白跑
+          base = 3.5;                                                     // 站在水源上：下回合 +1 步
+        }
+        if (base <= 0) return;
+        let score = base - distance(p.pos, s);
+        // 黎明：带 source 的临时资源被染上就能固化，值得优先抢
+        if ((s.source === "era:dawnLight" || s.source === "era:dawnWater") && profile.tempRes > 1) score *= profile.tempRes;
+        score -= aiThreatAt(p, s.c, s.r) * (hurt ? 10 : 4) * profile.threat;
+        if (profile.frontier) {
+          const fd = aiFrontierDist(s.c, s.r);
+          if (fd !== Infinity) score -= Math.max(0, 5 - fd) * 3 * profile.frontier;
+        }
+        if (score > bestScore) { bestScore = score; best = { c: s.c, r: s.r }; }
+      });
+      return best;
+    }
     function aiPreferredGoal(p) {
       if (!p.pos) return null;
       const policy = aiPolicy(p);
@@ -3870,6 +4358,13 @@
         const spot = aiBestFireSpot(p, policy.fireReal);   // 只朝"有真实收益"的位置走，绝不朝受保护光区走
         if (spot) return { c: spot.c, r: spot.r };
       }
+      // 增幅场：中立或自己名下、本回合尚未触发、且现在踏进去真能摸到牌 → 优先去踩
+      // （额外摸 3 张并复制 1 张，比「没火种也去光源旁站着」实在得多；压制 / 已触发 / 他人名下由 aiAmpTriggerable 排除）
+      const ampGoal = aiAmpGoal(p);
+      if (ampGoal) return ampGoal;
+      // 湮灭场洗对手增幅场：手上有湮灭场、且清洗净收益过门槛（对手增幅场转中立后我就能踩）→ 走过去炸
+      const washGoal = aiWashGoal(p);
+      if (washGoal) return washGoal;
       // 激烈档：优先贴到最弱对手的资源格旁边（灭灯即淘汰）
       if (policy.hunt) {
         const hunt = aiHuntTarget(p);
@@ -3886,26 +4381,26 @@
         // 只有在"路上不太凶险"时才为建造绕路，避免为了铺一块光路把自己送进敌方激光
         if (aiThreatAt(p, buildGoal.c, buildGoal.r) <= 1.2) return buildGoal;
       }
-      let best = null, bestScore = -Infinity;
+      // 落脚点收益：只去「站上去真会生效」的光源 / 水源 / 星点；
+      // 若附近压根没有可用资源（如地图被改得七零八落 / 刚开局走位），退回原地待命而不是四处乱跑
+      return aiRestGoal(p);
+    }
+    // 行走兜底：没有明确目标（或目标就是脚下）但还有步数时，朝「最近的可用水源」挪一步。
+    // 只认水源：站在水源上每回合开始 +1 步（且中立/自己名下人人可用），这是没火种时唯一
+    // 「白站着也有产出」的资源；光源不回血时站着毫无收益，不再作为兜底目标。
+    function aiWanderGoal(p) {
+      if (!p.pos) return null;
+      const profile = aiEraProfile();
+      let best = null, bestScore = 0;
       Object.values(state.structures).forEach((s) => {
-        if (s.type !== "light" && s.type !== "water") return;
-        if (state.players.some((q) => q.alive && q.id !== p.id && q.pos && q.pos.c === s.c && q.pos.r === s.r)) return;
+        if (s.type !== "water") return;
         const owner = ownerAt(s.c, s.r);
+        if (owner !== null && owner !== p.id) return;
+        if (state.players.some((q) => q.alive && q.id !== p.id && q.pos && q.pos.c === s.c && q.pos.r === s.r)) return;
         const d = distance(p.pos, s);
-        let score = (s.type === "light" ? 10 : 7) - d;
-        if (owner === p.id) {
-          // 已在自己名下：站在上面时收益最低（不会再产出），留给受伤/远离时再回来
-          score -= (p.pos && p.pos.c === s.c && p.pos.r === s.r) ? 8 : 5;
-          // 长夜 / 下一张是长夜：远离家门或受伤时才「归巢」，否则会赖在灯下不动
-          const farFromHome = distance(p.pos, s) > 5;
-          if (profile.home && (hurt || farFromHome)) score += profile.home * 6;
-        } else if (owner !== null) {
-          score -= 6;                                   // 别人名下：站上去没有产出
-        }
-        // 黎明：带 source 的临时资源被染上就能固化，值得优先抢
-        if ((s.source === "era:dawnLight" || s.source === "era:dawnWater") && profile.tempRes > 1) score *= profile.tempRes;
-        score -= aiThreatAt(p, s.c, s.r) * (hurt ? 10 : 4) * profile.threat;
-        // 长夜：越靠近侵蚀前线越不值钱
+        if (d < 1 || d > 6) return;                                       // 只为走位，不远渡（超过 6 格不如留在原地）
+        let score = 6 - d;
+        score -= aiThreatAt(p, s.c, s.r) * 3 * profile.threat;
         if (profile.frontier) {
           const fd = aiFrontierDist(s.c, s.r);
           if (fd !== Infinity) score -= Math.max(0, 5 - fd) * 3 * profile.frontier;
@@ -3914,6 +4409,13 @@
       });
       return best;
     }
+    // 真正要走的下一格目标：优先「有收益的目标」；没有则退回「去最近的可用水源」的走位兜底。
+    // 注意：aiNeedsSteps 只用 aiPreferredGoal（收益目标）——走位兜底不值得为它花移动卡。
+    function aiWalkGoal(p) {
+      const goal = aiPreferredGoal(p);
+      if (goal) return goal;
+      return aiWanderGoal(p);
+    }
     function aiGoalDistance(p) {
       if (!p.pos) return 0;
       const g = aiPreferredGoal(p);
@@ -3921,6 +4423,7 @@
     }
     // 是否需要补步：曼哈顿距离会低估"进入镜面 3 步 / 光路 0.5 步"这类地形，
     // 因此再看一眼最短路的第一步是否付得起（否则 AI 会站在镜面森林前干等）。
+    // 只看「真有收益的目标」：走位兜底（去水源）不值得为它浪费移动卡。
     function aiNeedsSteps(p) {
       if (!p.pos) return false;
       const goal = aiPreferredGoal(p);
@@ -3935,19 +4438,25 @@
     // 与 useAnnihilation 同源：同一圈判定里，"敌方领地格"只清洗不抹结构，
     // "自己或中立格"才抹除非永久结构——所以站在自家脆弱光源/蓄光器上开炮是净亏的，
     // 只看敌方格会给这种自杀式开火打正分（旧实现的最大偏差）。
-    function aiAnnihilationValue(p) {
-      if (!p.pos) return 0;
+    const ANN_STRUCT_VALUE = { light: 5, water: 5, storage: 5, soft: 4, laser: 4, amplifier: 3, gate: 3, road: 2, fiber: 2, wall: 2, dark: 1, star: 1, abyss: 0 };
+    // 站在 (c,r) 开湮灭场的净收益（aiAnnihilationValue 与 aiWashGoal 共用同一口径）
+    function aiAnnihilationValueAt(p, c, r) {
       let value = 0;
-      const ANN_STRUCT_VALUE = { light: 5, water: 5, storage: 5, soft: 4, laser: 4, amplifier: 3, gate: 3, road: 2, fiber: 2, wall: 2, dark: 1, star: 1, abyss: 0 };
+      const ampDead = eraMode() && hasFlag("amplifierDisabled");
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
           if (Math.abs(dc) + Math.abs(dr) > 1) continue;
-          const c = p.pos.c + dc, r = p.pos.r + dr;
-          const owner = ownerAt(c, r);
-          const s = structureAt(c, r);
+          const cc = c + dc, rr = r + dr;
+          if (!inBoard(cc, rr)) continue;
+          const owner = ownerAt(cc, rr);
+          const s = structureAt(cc, rr);
           if (owner !== null && owner !== p.id) {
             // 敌方领地格：只清洗归属（结构随格转中立，不会被抹掉）
-            value += s && (s.type === "light" || s.type === "water") ? 3 : 1;
+            if (s && (s.type === "light" || s.type === "water")) value += 3;
+            // 对手的增幅场被洗成中立后对所有人有效 → 我从「不能用」变成「能踩上去摸牌+复制」，记 2 分
+            // （均衡门槛 2 / 侵略门槛 1 会为一格敌增幅场开炮；利他门槛 3，不会专为它动手）
+            else if (s && s.type === "amplifier" && !ampDead) value += 2;
+            else value += 1;
           } else if (s && !s.permanent && !(eraMode() && hasFlag("structuresIndestructible"))) {
             // 自己或中立格：结构会被真的抹掉 → 记负分（脚下那格也算，含脚下自己的脆弱光源）
             value -= ANN_STRUCT_VALUE[s.type] || 1;
@@ -3955,6 +4464,51 @@
         }
       }
       return value;
+    }
+    function aiAnnihilationValue(p) {
+      if (!p.pos) return 0;
+      return aiAnnihilationValueAt(p, p.pos.c, p.pos.r);
+    }
+    // 湮灭场「洗对手增幅场」的走位目标（与 aiChooseCard 的湮灭判定同源）：
+    // 对手名下的增幅场对我是负结构——我踩上去不生效；用湮灭场清洗它所在格 → 格转中立、结构随格转中立 →
+    // 中立增幅场对所有人有效，下一拍就能踩上去摸牌+复制。只要手上有湮灭场、且站在某个「能炸到它的格」
+    // （它本身或它的四邻）开炮的净收益达到 policy.annihilation 门槛，就把那格当作目标走过去。
+    // 破晓协作期、温和档、压制（增幅场已失效）都收敛，与出牌判定同一套门禁。
+    function aiWashGoal(p) {
+      if (!p.pos) return null;
+      const policy = aiPolicy(p);
+      if (!policy.attacks || p.hp <= 1) return null;
+      if (policy.tendency === "altruist") return null;                 // 利他：不下这种狠手
+      const profile = aiEraProfile();
+      if (profile.era === "daybreak" && policy.tendency !== "aggressive") return null;
+      if (eraMode() && hasFlag("amplifierDisabled")) return null;      // 增幅场已失效：不值得为它开炮
+      const tried = state.aiTried || (state.aiTried = []);
+      const annCard = p.hand.find((card) => { const d = cardDef(card); return d && d.action === "annihilation" && !tried.includes(card.uid); });
+      if (!annCard) return null;
+      const reach = aiReachable(p, aiMoveBudget(p, false));
+      let best = null, bestScore = 0;
+      Object.values(state.structures).forEach((s) => {
+        if (s.type !== "amplifier") return;
+        const owner = ownerAt(s.c, s.r);
+        if (owner === null || owner === p.id) return;                 // 中立/自己的本来就能踩，不用炸
+        const cells = [{ c: s.c, r: s.r }].concat(neighbors(s.c, s.r).map(([c, r]) => ({ c, r })));
+        cells.forEach((cell) => {
+          const { c, r } = cell;
+          if (c === p.pos.c && r === p.pos.r) return;                  // 脚下就能炸 → 交给出牌逻辑
+          if (c < 1 || r < 1 || c > SIZE - 2 || r > SIZE - 2) return;
+          const here = structureAt(c, r);
+          if (here && (here.type === "deathAbyss" || here.type === "abyss")) return;
+          if (here && here.type === "dark" && aiTerrainLoss(p, here) >= p.hp) return;   // 踩上去会燃尽
+          if (state.players.some((q) => q.alive && q.id !== p.id && q.pos && q.pos.c === c && q.pos.r === r)) return;
+          const cost = reach.get(keyOf(c, r));
+          if (cost === undefined) return;                             // 本回合走不到 → 不追
+          const value = aiAnnihilationValueAt(p, c, r);
+          if (value < policy.annihilation) return;
+          const score = value * 2 - cost * 0.5 - aiThreatAt(p, c, r) * 2 * profile.threat - (here && here.type === "dark" ? 2 : 0);
+          if (score > bestScore) { bestScore = score; best = { c, r }; }
+        });
+      });
+      return best;
     }
     function aiEnemyWithin(p, range) {
       return state.players.some((q) => q.alive && q.id !== p.id && q.pos && distance(q.pos, p.pos) <= range);
@@ -4299,7 +4853,7 @@
       const pick = (entry, label) => ({ kind: "card", entry, label });
 
       // 0) 破弃（标准以上）：手牌够贵、当前时代牌对己不利、且手里确实有一堆废牌时换牌
-      if (policy.epochTools && eraMode() && !state.world.reverseUsed[p.id] && !hasFlag("noReverse")) {
+      if (policy.epochTools && eraMode() && !reverseOnCooldown(p.id) && !hasFlag("noReverse")) {
         const epochCard = state.world.epoch.current;
         const score = handRarityScore(p);
         const junk = p.hand.filter((c) => aiCardValue(cardDef(c), p) <= 2).length;
@@ -4336,7 +4890,14 @@
       if (policy.attacks && !(profile.era === "daybreak" && policy.tendency !== "aggressive")) {
         const ann = find((x) => x.def.action === "annihilation");
         if (ann && p.hp > 1 && aiAnnihilationValue(p) >= policy.annihilation) {
-          return pick(ann, `使用湮灭场清地（价值 ${aiAnnihilationValue(p)}）`);
+          // 圈内有对手的增幅场 → 说明清洗后能转中立收为己用
+          const washAmp = [{ c: p.pos.c, r: p.pos.r }].concat(neighbors(p.pos.c, p.pos.r).map(([c, r]) => ({ c, r }))).some(({ c, r }) => {
+            const st = structureAt(c, r);
+            return st && st.type === "amplifier" && ownerAt(c, r) !== null && ownerAt(c, r) !== p.id;
+          });
+          return pick(ann, washAmp
+            ? `使用湮灭场清洗领地并把对手的增幅场洗成中立（价值 ${aiAnnihilationValue(p)}）`
+            : `使用湮灭场清地（价值 ${aiAnnihilationValue(p)}）`);
         }
       }
       // 3) 建造（脚下须为空）：优先用统一落点评分表挑一张最值的（光路/光门/光纤/镜面/增幅场/暗点/星点/深渊）
@@ -4401,11 +4962,22 @@
       if (goal.c === p.pos.c && goal.r === p.pos.r) return "就地待命（脚下已是当前最好的位置）";
       const s = structureAt(goal.c, goal.r);
       const owner = ownerAt(goal.c, goal.r);
+      // 刚在脚下建好增幅场：先退一格再走回来，才能真正触发「额外摸牌并复制」
+      const here = structureAt(p.pos.c, p.pos.r);
+      if (here && here.type === "amplifier" && aiAmpTriggerable(p, here) && distance(p.pos, goal) === 1) {
+        return `暂退到 ${coord(goal.c, goal.r)}，再走回增幅场触发（额外摸牌 + 复制）`;
+      }
+      // 湮灭场走位：目标正是 aiWashGoal 选出的「能炸到对手增幅场的一格」→ 说明真实意图
+      const wash = aiWashGoal(p);
+      if (wash && wash.c === goal.c && wash.r === goal.r) {
+        return `前往 ${coord(goal.c, goal.r)} 用湮灭场清洗对手的增幅场（洗成中立后即可踩上去）`;
+      }
       let what = "空格";
       if (s && s.type === "light") what = s.source === "era:dawnLight" ? "黎明临时光源" : "光源";
       else if (s && s.type === "water") what = s.source === "era:dawnWater" ? "黎明临时水源" : "水源";
       else if (s && s.type === "star") what = "星点";
       else if (s && s.type === "soft") what = "柔光";
+      else if (s && s.type === "amplifier") what = "增幅场";
       const who = owner === p.id ? "自己的" : owner === null ? "中立的" : "对手的";
       const profile = aiEraProfile();
       if (profile.era === "daybreak" && !s) return `前往 ${coord(goal.c, goal.r)} 接上光域`;
@@ -4423,7 +4995,7 @@
       const choice = aiChooseCard(p, true);
       if (choice) return choice.label;
       if (state.steps > 0) {
-        const goal = aiPreferredGoal(p);
+        const goal = aiWalkGoal(p);
         if (goal) return aiGoalLabel(p, goal);
       }
       return "结束回合";
@@ -4506,9 +5078,12 @@
     }
 
     function aiStep(p) {
+      // 增幅场回环：正站在一座「建好还没触发」的增幅场上、且还有步数能退一步再走回来 → 先退出去
+      // （下一拍 aiAmpGoal 会把它领回脚下这座场并真正触发：额外摸牌 + 复制）
+      if (aiAmpLeaveStep(p)) return true;
       // 光门优先：站在门/中心门上时，若传送能显著缩短到目标的距离，就先传送（不花步数）
       if (aiPortalStep(p)) return true;
-      const goal = aiPreferredGoal(p);
+      const goal = aiWalkGoal(p);
       if (!goal || !p.pos) return false;
       // 已经站在目标上：原地不动（站光源/水源的产出比乱走强），把剩余步数留在这一回合结束掉
       if (goal.c === p.pos.c && goal.r === p.pos.r) return false;
@@ -4663,12 +5238,18 @@
           board.appendChild(cell);
         }
       }
+      // 坐标轴标签（一次生成：列 A—U、行 1—21）
+      const axisCols = $("#axisCols");
+      const axisRows = $("#axisRows");
+      if (axisCols) axisCols.innerHTML = Array.from({ length: SIZE }, (_, i) => `<span>${String.fromCharCode(65 + i)}</span>`).join("");
+      if (axisRows) axisRows.innerHTML = Array.from({ length: SIZE }, (_, i) => `<span>${i + 1}</span>`).join("");
     }
 
     function handleCellClick(c, r) {
       if (!state || state.gameOver || state.transitioning) return;
       if (state.phase === "play" && currentPlayer().isAI) return;   // AI 回合不接受人类操作，避免误移 AI 的棋子
       if (state.phase === "setup" && state.players[state.setupPlayer] && state.players[state.setupPlayer].isAI) return;
+      if (!tutorialGuard("cell", { c, r })) return;
       if (state.phase === "setup") selectInitialLight(c, r);
       else if (state.portalMode) teleportTo(c, r);
       else movePlayer(c, r);
@@ -4742,7 +5323,9 @@
           : ""}</span><span class="card-use">使用</span>`;
       button.addEventListener("click", () => playCard(card.uid));
       wrap.appendChild(button);
-      if (overCap) {
+      // 教学关里只有「手牌上限 · 自由行动」那一步显示「弃」按钮，其余步骤暂时超上限也不亮红叉，避免误点
+      const tutorialCanDiscard = !state.tutorial || ((tutorialStepDef() || {}).allow || []).includes("discard");
+      if (overCap && tutorialCanDiscard) {
         const discard = document.createElement("button");
         discard.className = "card-discard";
         discard.textContent = "弃";
@@ -4755,6 +5338,7 @@
 
     function render() {
       if (!state) return;
+      if (state.tutorial) tutorialPump();
       renderBoard();
       const player = currentPlayer();
       const lights = ownedStructures(player.id, "light").length;
@@ -4804,22 +5388,26 @@
         ? "AI 行动中…"
         : player.hand.length > handCap(player.id)
           ? `先弃牌至 ${handCap(player.id)}`
-          : state.mustUseSteps && state.steps > 0 ? `还剩 ${state.steps} 步` : "结束回合";
+          : mustUseStepsBlocked() ? `还剩 ${state.steps} 步` : "结束回合";
       $("#autoEndBtn").textContent = state.autoEndTurn ? "自动结束：开（点击切换）" : "自动结束：关（点击切换）";
       $("#autoEndBtn").classList.toggle("on", !!state.autoEndTurn);
       $("#autoEndBtn").disabled = state.phase === "setup" || state.gameOver;
       $("#board").classList.toggle("territory-dark", territoryMode === "dark");
       $("#board").classList.toggle("territory-light", territoryMode !== "dark");
       $("#board").classList.toggle("pieces-hidden", !piecesVisible);
+      $("#boardShell").classList.toggle("coords-off", !coordsVisible);
+      $("#coordsBtn").textContent = coordsVisible ? "🔢 坐标轴：开" : "🔢 坐标轴：关";
       $("#territoryBtn").textContent = territoryMode === "dark" ? "🎨 深色领地" : "🎨 浅色领地";
       $("#piecesBtn").textContent = piecesVisible ? "👁️ 隐藏棋子" : "🚫 恢复棋子";
       $("#log").innerHTML = state.log
+        .slice(0, 160)
         .map((item, i) => {
           const tone = state.logTone && state.logTone[i];
           return `<div class="log-item${tone && tone !== "info" ? " " + tone : ""}">${item}</div>`;
         })
         .join("");
       renderEraUI();
+      tutorialUI();
     }
 
     /* ---------------- 时代系统 UI ---------------- */
@@ -4846,12 +5434,17 @@
     }
     function drawBreakdown(p) {
       const swapped = hasFlag("swapWaterLight");
-      const perLight = applyMods("lightDraw", 1);
+      const factor = lightDrawFactor();
       const count = swapped ? ownedStructures(p.id, "water").length : effectiveLightCount(p.id);
-      const total = applyMods("draw", count * perLight);
+      const raw = Math.floor(count * factor);
+      const baseTotal = lightDrawCount(count);
+      const starBonus = (state.phase === "play" && p.alive && p.id === state.current && state.world.eraId === "star") ? (state.starDrawBonus || 0) : 0;
+      const total = baseTotal + starBonus;
       const src = swapped ? "水源" : "光源";
       const parts = [`${src} ${count}`];
-      if (perLight !== 1) parts.push(`每源 ×${perLight}`);
+      if (factor !== 1) parts.push(`每源 ×${factor}`);
+      if (raw < baseTotal) parts.push(`保底 ${baseTotal}`);
+      if (starBonus) parts.push(`星点方块 +${starBonus}`);
       modTrace("draw").forEach((t) => parts.push(`${t.label} ${t.delta}`));
       return `${total} = ${parts.join(" ")}`;
     }
@@ -4899,14 +5492,15 @@
         ? `<div class="epoch-panel-head"><span class="epoch-panel-icon">${card.icon}</span><span>${card.name}<span class="epoch-choice-tag">${card.tag}</span></span></div><div class="epoch-panel-text">${card.text}</div>`
         : `<div class="epoch-empty">等待最黯淡者点选本小节的时代牌</div>`;
       renderEmber();
-      // 破弃：每局每人一次；手牌稀有度 > 12 才可发动；「噤声」生效时不可用
+      // 破弃：不可连续使用（至少间隔 1 张时代牌）；手牌稀有度 > 12 才可发动；「噤声」生效时不可用
       const player = currentPlayer();
       const reverseBtn = $("#reverseBtn");
       const handScore = handRarityScore(player);
-      reverseBtn.disabled = state.phase !== "play" || state.gameOver || player.isAI || w.reverseUsed[player.id] || hasFlag("noReverse") || player.hand.length === 0 || handScore < ABANDON_REQUIRED;
-      reverseBtn.textContent = w.reverseUsed[player.id] ? "🔄 破弃（已用）" : "🔄 破弃";
+      const reverseCooling = reverseOnCooldown(player.id);
+      reverseBtn.disabled = state.phase !== "play" || state.gameOver || player.isAI || reverseCooling || hasFlag("noReverse") || player.hand.length === 0 || handScore < ABANDON_REQUIRED;
+      reverseBtn.textContent = reverseCooling ? "🔄 破弃（需间隔1张时代牌）" : "🔄 破弃";
       const abandonOptions = abandonOptionCount(handScore);
-      reverseBtn.title = `每局每人一次：手牌稀有度满 ${ABANDON_REQUIRED} 时可发动，弃掉全部手牌，立刻结束当前时代牌，并从全卡池按当前纪元权重抽出候选、由你指定 1 张生效。手牌稀有度 ${handScore}/${ABANDON_REQUIRED} → 可 ${abandonOptions} 选 1（稀有度每多 1 点多 1 张候选）`;
+      reverseBtn.title = `破弃不可连续使用（至少间隔 1 张时代牌：破弃换来的时代牌生效期间不能再次发动，翻出下一张时代牌后恢复；冷却只限破弃者本人——其他玩家仍可破弃这张牌；「噤声」生效时所有人都不可用）：手牌稀有度满 ${ABANDON_REQUIRED} 时可发动，弃掉全部手牌，立刻结束当前时代牌，并从全卡池按当前纪元权重抽出候选、由你指定 1 张生效。手牌稀有度 ${handScore}/${ABANDON_REQUIRED} → 可 ${abandonOptions} 选 1（稀有度每多 1 点多 1 张候选）${reverseCooling ? "。当前：冷却中" : ""}`;
       // 时代动作牌：传火 / 剪芯
       const actionBtn = $("#epochActionBtn");
       const action = card && card.action;
@@ -4931,6 +5525,7 @@
     }
     function usePassFlame() {
       if (!state || state.phase !== "play" || state.gameOver || state.transitioning) return;
+      if (!tutorialGuard("epochAction")) return;
       const target = passFlameTarget();
       const p = currentPlayer();
       if (!target) { toast("没有可传火的相邻玩家（或本回合已传过）"); return; }
@@ -4946,6 +5541,7 @@
     function useTrimWick() {
       const p = currentPlayer();
       if (state.phase !== "play" || state.gameOver || state.transitioning || state.world.trimWickUsed) { toast("本回合已剪过芯"); return; }
+      if (!tutorialGuard("epochAction")) return;
       if (!p.hand.length) { toast("没有可弃的手牌"); return; }
       openTrimWickModal();
     }
@@ -4982,6 +5578,7 @@
       resolveAfterAction();
     }
     function openSetup() {
+      clearTutorial();           // 从教学返回设置时收起教学引导
       clearAI();                 // 重开设置即中断旧局 AI，避免计时器串局
       $("#endModal").classList.remove("open");
       $("#setupModal").classList.add("open");
@@ -5012,6 +5609,7 @@
         box.appendChild(btn);
       });
       $("#epochChoiceModal").classList.add("open");
+      tutorialUI();   // 教学关：把当前步骤讲解同步进弹窗文本区
       aiKick(500);
     }
     function closeEpochChoiceModal() {
@@ -5230,6 +5828,898 @@
       if (on) renderAITendencyRows();
     }
 
+    /* ===================== 教学关（基础 / 进阶） =====================
+       教学 = 真实规则的一局（2 人，红方=玩家，蓝方=只跳过回合的陪练）+ 脚本引导。
+       步骤对象：
+         title / text      —— 引导条内容（text 允许 HTML）
+         allow             —— 本步允许的动作：cell / play / discard / endTurn / reverse / epochAction
+         cellCheck(c, r)   —— 配 allow:"cell" 的落点限制
+         playCheck(def)    —— 配 allow:"play" 的出牌限制
+         target            —— 高亮选择器（字符串、数组或函数）
+         enter(t)          —— 进入该步时布置局面（发牌、记录基线）
+         done(t)           —— 完成条件；final 步省略，由「完成教程」按钮结束
+       render() 开头调用 tutorialPump() 推进步骤，结尾调用 tutorialUI() 刷新引导条与高亮。 */
+    const TUTORIAL_BLUE_SPOT = { c: 17, r: 17 };   // 陪练固定落子：R18 光源
+    // 进阶教学：四次翻牌（黎明 → 天光 → 黄昏 → 长夜）的固定候选对，以及破弃的固定 4 张候选
+    const TUTORIAL_EPOCH_PAIRS = [["clear", "blaze"], ["fullmoon", "newmoon"], ["longshadow", "afterglow"], ["nightglimmer", "waxseal"]];
+    const TUTORIAL_ABANDON_OPTIONS = ["gale", "afterglow", "newmoon", "fullmoon"];
+    const TUTORIAL_DAWN_LIGHT = { c: 4, r: 2 };   // 进阶教学：黎明纪元固定刷出的临时黎明光源位置 E3
+
+    function tutorialRed() { return state.players[0]; }
+    function tutorialCard(id, roll) {
+      const def = CARDS.find((d) => d.id === id);
+      return { uid: nextCardId++, id, roll: roll !== undefined ? roll : def.min };
+    }
+    // 补齐手牌：只补缺少的数量（多出来的原牌不收回），如“光门教学需要 move1×2 + gate×2”
+    function tutorialEnsureHand(ids) {
+      const hand = tutorialRed().hand;
+      const need = {};
+      ids.forEach((id) => { need[id] = (need[id] || 0) + 1; });
+      hand.forEach((card) => { if (need[card.id] > 0) need[card.id] -= 1; });
+      Object.keys(need).forEach((id) => { for (let i = 0; i < need[id]; i++) hand.push(tutorialCard(id)); });
+    }
+    // 初始光源可选任意一个高亮中立光源；后续步骤坐标按「所选光源 L → 相邻空点 A → A 的相邻空点 B」自动推出
+    function tutorialNeutralLights() {
+      return Object.values(state.structures).filter((s) => s.type === "light" && ownerAt(s.c, s.r) === null);
+    }
+    function tutorialIsNeutralLight(c, r) {
+      const s = structureAt(c, r);
+      return !!s && s.type === "light" && ownerAt(c, r) === null;
+    }
+    function tutorialCellSel(pos) { return pos ? `#board .cell[data-c="${pos.c}"][data-r="${pos.r}"]` : "#board"; }
+    function tutorialAnchors() {
+      const t = state && state.tutorial;
+      if (!t) return null;
+      if (t.anchor) return t.anchor;
+      const p = tutorialRed().pos;
+      if (!p) return null;
+      const taken = (c, r) => state.players.some((q) => q.pos && q.pos.c === c && q.pos.r === r);
+      let A = null;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const c = p.c + dc, r = p.r + dr;
+        if (inBoard(c, r) && !structureAt(c, r) && !taken(c, r)) { A = { c, r }; break; }
+      }
+      if (!A) return null;
+      let B = null;
+      for (const [dc, dr] of [[1, 0], [0, 1], [0, -1], [-1, 0]]) {
+        const c = A.c + dc, r = A.r + dr;
+        if ((c === p.c && r === p.r) || !inBoard(c, r)) continue;
+        if (!structureAt(c, r) && !taken(c, r)) { B = { c, r }; break; }
+      }
+      if (!B) return null;
+      t.anchor = { L: { c: p.c, r: p.r }, A, B };
+      return t.anchor;
+    }
+    // 陪练落点：优先 R18，若玩家先选了它则顺延到其他仍中立的光源
+    function tutorialBlueSpot() {
+      const pref = [TUTORIAL_BLUE_SPOT, { c: 3, r: 17 }, { c: 17, r: 3 }, { c: 3, r: 3 }, { c: 7, r: 7 }, { c: 13, r: 7 }, { c: 7, r: 13 }, { c: 13, r: 13 }];
+      for (const p of pref) if (tutorialIsNeutralLight(p.c, p.r)) return p;
+      return tutorialNeutralLights()[0] || null;
+    }
+    // 光门教学：找不到可用两格时的兜底文案（各步 text / blockHint 共用，避免 tutorialGateCells() 返回 null 时渲染抛错）
+    const TUTORIAL_NO_GATE_TEXT = "当前局面找不到合适的两格来放置光门：请点击「跳过教学」或重开本关。";
+    // 光门教学：从红方<b>当前所在格</b>向外挑一个空闲、同分区、非蓝方所有的 G，再挑 G 的相邻格 H —— 在 G、H 各建一扇光门后两边互传
+    // （自由行动后玩家的位置不再固定是 B；若周围找不到连续两格，则回退到练习起点 B）
+    function tutorialGateCells() {
+      const t = state && state.tutorial;
+      const a = tutorialAnchors();
+      if (!t || !a) return null;
+      if (t.gateCells) return t.gateCells;
+      const red = tutorialRed();
+      if (!red.pos) return null;
+      const taken = (c, r) => state.players.some((q) => q.pos && q.pos.c === c && q.pos.r === r);
+      const dirs = [[1, 0], [0, 1], [0, -1], [-1, 0]];
+      const tryFrom = (p) => {
+        const baseRegion = state.regions[indexOf(p.c, p.r)];
+        const usable = (c, r) => inBoard(c, r) && !structureAt(c, r) && !taken(c, r)
+          && ownerAt(c, r) !== 1 && state.regions[indexOf(c, r)] === baseRegion;
+        let G = null;
+        for (const [dc, dr] of dirs) { const c = p.c + dc, r = p.r + dr; if (usable(c, r)) { G = { c, r }; break; } }
+        if (!G) return null;
+        let H = null;
+        for (const [dc, dr] of dirs) {
+          const c = G.c + dc, r = G.r + dr;
+          if (c === p.c && r === p.r) continue;
+          if (usable(c, r)) { H = { c, r }; break; }
+        }
+        return H ? { G, H } : null;
+      };
+      let res = tryFrom(red.pos);
+      if (!res && (red.pos.c !== a.B.c || red.pos.r !== a.B.r)) {
+        red.pos = { c: a.B.c, r: a.B.r };
+        addLog("🎓 教学：当前位置周围没有连续两格适合放光门，红方先回到练习起点。", "gold");
+        res = tryFrom(red.pos);
+      }
+      if (!res) return null;
+      t.gateCells = res;
+      return t.gateCells;
+    }
+    // 火种免疫演示：蓝方站到红方光区边缘（红方光源左邻格，开局火种已把该格染为红方领地，且与光源相连）
+    function tutorialDemoBlueCell() {
+      const a = tutorialAnchors();
+      if (!a) return null;
+      return { c: a.L.c - 1, r: a.L.r };
+    }
+    // 进阶教学：教学快进 —— 把烬度调到临界（下一步用一次火种即可推满）/ 直接把纪元推进到下一段
+    function tutorialFastEmber(t) {
+      if (!eraMode() || !state.world || t.mark.fast) return;
+      state.world.ember = EMBER_MAX - 1;
+      addLog(`🎓 教学快进：把烬度调到 ${EMBER_MAX - 1}/${EMBER_MAX}（正常对局只能靠行为推动：+1 火种 / 暗点·深渊 / 摧毁结构，+2 玩家死亡；−1 在自己光源上结束回合 / 光区首次接壤；黄昏 ×2）。`, "gold");
+      renderEmber();
+      t.mark.fast = true;
+    }
+    function tutorialFastEra(t) {
+      if (!eraMode() || !state.world || t.mark.fast) return;
+      addLog("🎓 教学快进：直接推进到下一纪元（正常对局由烬度满 20 或节数耗尽触发）。", "gold");
+      advanceEra("教学快进");
+      t.mark.fast = true;
+    }
+    // 火种免疫演示：蓝方从自己的光源出发，按普通移动规则一格一格走到红方光区边缘（红方光源左邻格）
+    function tutorialBlueWalkPath() {
+      const blue = state.players[1];
+      const goal = tutorialDemoBlueCell();
+      if (!blue || !blue.pos || !goal) return [];
+      const blocked = (c, r) => {
+        if (!inBoard(c, r)) return true;
+        const s = structureAt(c, r);
+        if (s && s.type === "deathAbyss") return true;
+        return state.players.some((q) => q.id !== blue.id && q.pos && q.pos.c === c && q.pos.r === r);
+      };
+      const startKey = keyOf(blue.pos.c, blue.pos.r);
+      const goalKey = keyOf(goal.c, goal.r);
+      const prev = new Map([[startKey, null]]);
+      const queue = [{ c: blue.pos.c, r: blue.pos.r }];
+      while (queue.length) {
+        const cur = queue.shift();
+        if (keyOf(cur.c, cur.r) === goalKey) break;
+        for (const [nc, nr] of neighbors(cur.c, cur.r)) {
+          const k = keyOf(nc, nr);
+          if (prev.has(k) || blocked(nc, nr)) continue;
+          prev.set(k, keyOf(cur.c, cur.r));
+          queue.push({ c: nc, r: nr });
+        }
+      }
+      if (!prev.has(goalKey)) return [];
+      const path = [];
+      let k = goalKey;
+      while (k && k !== startKey) { path.unshift(posOf(k)); k = prev.get(k); }
+      return path;
+    }
+    function tutorialBlueWalkDemo(t) {
+      if (!tutorialActive() || t.mark.walking || t.mark.walked || t.mark.demoDone) return;
+      const path = tutorialBlueWalkPath();
+      const blue = state.players[1];
+      if (!blue || !path.length) return;
+      t.mark.walking = true;
+      let i = 0;
+      const stepOnce = () => {
+        if (!tutorialActive() || state.tutorial !== t) return;   // 中途退出/重开教学：停止行进
+        const next = path[i];
+        if (!next) {
+          t.mark.walking = false;
+          t.mark.walked = true;
+          addLog(`🎓 教学演示：蓝方一步步走到红方光区边缘 ${coord(blue.pos.c, blue.pos.r)}（共 ${path.length} 步）。`, "gold");
+          render();
+          return;
+        }
+        const from = { c: blue.pos.c, r: blue.pos.r };
+        blue.pos = { c: next.c, r: next.r };
+        addLog(`蓝方从 ${coord(from.c, from.r)} 移至 ${coord(next.c, next.r)}（教学演示：一步步走向红方光区）。`, "gold");
+        i += 1;
+        render();
+        setTimeout(stepOnce, 110);
+      };
+      stepOnce();
+    }
+    // 蓝方光源（占地）位置与蓝方刚染到的格子
+    function tutorialBlueLightPos() {
+      const light = Object.values(state.structures).find((s) => s.type === "light" && ownerAt(s.c, s.r) === 1);
+      return light ? { c: light.c, r: light.r } : null;
+    }
+    function tutorialBlueClaimedCells() {
+      const c = tutorialDemoBlueCell();
+      if (!c) return [];
+      return neighbors(c.c, c.r).filter(([nc, nr]) => ownerAt(nc, nr) === 1).map(([nc, nr]) => ({ c: nc, r: nr }));
+    }
+    function tutorialBlueFireDemo(t) {
+      if (!tutorialActive() || t.mark.demoDone) return;
+      const a = tutorialAnchors();
+      const cell = tutorialDemoBlueCell();
+      const blue = state.players[1];
+      if (!a || !cell || !blue || !blue.pos) return;
+      if (blue.pos.c !== cell.c || blue.pos.r !== cell.r) return;   // 必须先走到位才能施放
+      const beforeBlue = state.owners.filter((o) => o === 1).length;
+      blue.hand = [tutorialCard("fire")];
+      addLog(`🎓 教学演示：蓝方在红方光区边缘 ${coord(cell.c, cell.r)} 施放火种（它与红方光源 ${coord(a.L.c, a.L.r)} 同属一片相连的红方领地）。`, "gold");
+      useFire(blue);
+      blue.hand = [];
+      const afterBlue = state.owners.filter((o) => o === 1).length;
+      addLog(`🎓 教学演示结果：红方光区内的格子（含 ${coord(cell.c, cell.r)}）一格都没被夺走；蓝方只染到范围里的 ${afterBlue - beforeBlue} 个中立格（${tutorialBlueClaimedCells().map((p) => coord(p.c, p.r)).join("、")}）。`, "gold");
+      t.mark.demoDone = true;
+      checkDeaths();
+      render();
+    }
+    // 反夺：红方走到自己的光源上方一格 X，用火种把蓝方刚染、未连到蓝方光源的格子染回来
+    function tutorialRecaptureStand() {
+      const a = tutorialAnchors();
+      if (!a) return null;
+      return { c: a.L.c, r: a.L.r - 1 };
+    }
+    function tutorialRecaptureCell() {
+      const x = tutorialRecaptureStand();
+      if (!x) return null;
+      for (const [nc, nr] of neighbors(x.c, x.r)) if (ownerAt(nc, nr) === 1) return { c: nc, r: nr };
+      return null;
+    }
+    // 反夺后从 X 走回 B 的垫脚格（红方领地、空闲）
+    function tutorialReturnCells() {
+      const a = tutorialAnchors();
+      if (!a) return null;
+      return { P1: { c: a.L.c + 1, r: a.L.r - 1 }, A: a.A, B: a.B };
+    }
+
+    const TUTORIAL_BASIC = {
+      label: "基础教学",
+      doneText: "你已走过基础流程：落子选光源、摸牌与步数、移动、只能建在脚下、火种占地与光区免疫（含反夺未连到对方光源的领地）、增幅场（走入才触发 · 每回合一次 · 可复制 1 张）、手牌上限与使用/弃牌、稀有度、光门（同分区两扇互传）、结束回合与回合开始补给。<br>进阶教学将带你认识时代模式：纪元与烬度轨、时代牌二选一、破弃。",
+      steps: [
+        {
+          title: "落子：选初始光源（教学固定 D4）",
+          text: "点击棋盘上高亮的 <b>D4</b> 光源落子。<br>正常开局时 8 个光源都可以任选其一——这里为便于教学演示，固定让你选 D4。开局落子后会把它与上下左右四格染成你的领地。<br>记住：<b>每拥有 1 个光源，每回合开始摸 1 张牌</b>。",
+          allow: ["cell"],
+          cellCheck: (c, r) => c === 3 && r === 3,
+          blockHint: "请点击高亮的 D4 光源（教学固定选 D4）",
+          target: '#board .cell[data-c="3"][data-r="3"]',
+          done: () => state.phase === "play"
+        },
+        {
+          title: "摸牌与用牌",
+          text: "回合开始时，若你站在自己的光源上，会恢复1点亮度（已满则无变化）；每拥有 1 个光源摸 1 张牌（初始手牌上限 1 张）。<br><b>教学特许：这一整回合前半段要用的牌（移动卡、光路、火种、增幅场）一次全发给你</b>——暂时超出手牌上限没关系（正式对局里，超出上限的牌要在结束回合前弃到上限以内）；光门教学要用的牌会在光门那一步一并发放。<br>先点击手牌 <b>👣 初始光行</b>：获得 +1 步。",
+          allow: ["play"],
+          playCheck: (def) => def.id === "move1",
+          blockHint: "请点击手牌「初始光行」使用",
+          target: "#hand .card",
+          enter: () => { tutorialRed().hand = ["move1", "road", "fire", "move2", "fire", "move4", "amplifier"].map((id) => tutorialCard(id)); tutorialAnchors(); },
+          done: () => state.steps >= 1
+        },
+        {
+          title: "移动",
+          text: () => { const a = tutorialAnchors(); return `点击高亮的 <b>${coord(a.A.c, a.A.r)}</b> 移动一格：普通移动每格消耗 1 步，斜格不算相邻。<br>走到哪一格，就立刻结算那一格的“进入”效果。`; },
+          allow: ["cell"],
+          cellCheck: (c, r) => { const a = tutorialAnchors(); return !!a && c === a.A.c && r === a.A.r; },
+          blockHint: () => { const a = tutorialAnchors(); return `请点击高亮的 ${coord(a.A.c, a.A.r)} 格`; },
+          target: () => tutorialCellSel(tutorialAnchors().A),
+          done: () => { const a = tutorialAnchors(); const p = tutorialRed().pos; return !!a && !!p && p.c === a.A.c && p.r === a.A.r; }
+        },
+        {
+          title: "建造：只能建在脚下",
+          text: () => { const a = tutorialAnchors(); return `点击 🛤️ <b>光路</b>：建造牌只能建在棋子脚下（当前 ${coord(a.A.c, a.A.r)}），不能远程放置，脚下已有结构时也不能建造。<br>走入自己领地内的光路只消耗 <b>0.5 步</b>；建造本身不触发“进入”效果。`; },
+          allow: ["play"],
+          playCheck: (def) => def.id === "road",
+          blockHint: "请点击手牌「光路」",
+          target: "#hand .card",
+          done: () => { const a = tutorialAnchors(); const s = structureAt(a.A.c, a.A.r); return !!s && s.type === "road"; }
+        },
+        {
+          title: "火种：占地与代价",
+          text: "点击 🔥 <b>火种</b>：把脚下与上下左右四格划为你的领地，代价是 <b>减少 1 点亮度</b>。<br>火种对已经有对方光源的光区无效。",
+          allow: ["play"],
+          playCheck: (def) => def.id === "fire",
+          blockHint: "请点击手牌「火种」",
+          target: "#hand .card",
+          enter: (t) => { t.mark.hp0 = tutorialRed().hp; },
+          done: (t) => tutorialRed().hp < t.mark.hp0
+        },
+        {
+          title: "火种免疫：蓝方一步步走过来演示",
+          text: () => {
+            const a = tutorialAnchors();
+            const c = tutorialDemoBlueCell();
+            const blueLight = tutorialBlueLightPos();
+            return `火种<b>拿不走“已经含有对方光源的连通领地”（对方光区）</b>：判定按<b>相连的领地</b>整体算——只要那片领地里有一盏对方的光源，整片光区里的每一格都对火种免疫（也夺不走那盏光源）。<br>蓝方会从自己的光源 ${blueLight ? coord(blueLight.c, blueLight.r) : ""} <b>一步步按普通移动规则走过来</b>：先点一次 <b>「▶ 让蓝方走过来」</b>，蓝方会一格一格自动走到你光区边缘的 <b>${coord(c.c, c.r)}</b>；走到后再点「▶ 让蓝方施放火种」。<br>想一想：它的火种能夺走你光区里的格子吗？`;
+          },
+          allow: [],
+          blockHint: () => (state.tutorial && state.tutorial.mark.walked ? "请点击引导条上的「▶ 让蓝方施放火种」" : "请点击引导条上的「▶ 让蓝方走过来」"),
+          target: "#tutorialActionBtn",
+          actionLabel: () => {
+            const m = state.tutorial ? state.tutorial.mark : {};
+            if (m.walking) return "⏳ 蓝方行进中…";
+            return m.walked ? "▶ 让蓝方施放火种" : "▶ 让蓝方走过来";
+          },
+          action: (t) => { if (!t.mark.walked) tutorialBlueWalkDemo(t); else tutorialBlueFireDemo(t); },
+          done: (t) => !!t.mark.demoDone
+        },
+        {
+          title: "反夺：蓝方新领地没有连到它的光源",
+          text: () => {
+            const a = tutorialAnchors();
+            const blueLight = tutorialBlueLightPos();
+            const claimed = tutorialBlueClaimedCells();
+            const x = tutorialRecaptureStand();
+            return `蓝方刚才染到的 ${claimed.map((p) => coord(p.c, p.r)).join("、")} 虽然成了蓝色领地，但它们与蓝方光源${blueLight ? `（${coord(blueLight.c, blueLight.r)}）` : ""} <b>并不相连</b>。<br>光区保护按<b>连通的领地</b>算：这些蓝格所在的连通块里没有蓝方光源，所以<b>不受保护</b>——红方火种可以把它们染回来。<br>先走过去：点击 🥾 <b>迅捷光行</b>（+2 步），走回自己的光源 <b>${coord(a.L.c, a.L.r)}</b>，再走到高亮的 <b>${coord(x.c, x.r)}</b>。`;
+          },
+          allow: ["play", "cell"],
+          playCheck: (def) => def.id === "move2",
+          cellCheck: (c, r) => {
+            const a = tutorialAnchors();
+            const p = tutorialRed().pos;
+            const x = tutorialRecaptureStand();
+            if (!a || !p || !x) return false;
+            if (p.c === a.A.c && p.r === a.A.r) return c === a.L.c && r === a.L.r;
+            return p.c === a.L.c && p.r === a.L.r && c === x.c && r === x.r;
+          },
+          blockHint: () => { const a = tutorialAnchors(); const x = tutorialRecaptureStand(); return `请先使用「迅捷光行」，再走 ${coord(a.L.c, a.L.r)} → ${coord(x.c, x.r)}`; },
+          target: () => {
+            const a = tutorialAnchors();
+            const x = tutorialRecaptureStand();
+            const p = tutorialRed().pos;
+            const atA = p && p.c === a.A.c && p.r === a.A.r;
+            const cells = [atA ? tutorialCellSel(a.L) : tutorialCellSel(x)];
+            return tutorialRed().hand.length ? ["#hand .card"].concat(cells) : cells;
+          },
+          done: () => { const x = tutorialRecaptureStand(); const p = tutorialRed().pos; return !!x && !!p && p.c === x.c && p.r === x.r; }
+        },
+        {
+          title: "反夺：火种把无保护的蓝格染回来",
+          text: () => {
+            const x = tutorialRecaptureStand();
+            const bc = tutorialRecaptureCell() || x;
+            return `点击 🔥 <b>火种</b>：脚下（${coord(x.c, x.r)}）上下左右 1 格内就有蓝方刚染的 <b>${coord(bc.c, bc.r)}</b>——它不在蓝方光区里、不受保护，会被染回红色（同范围的中立格也一起染红）。代价同样是 1 点亮度。`;
+          },
+          allow: ["play"],
+          playCheck: (def) => def.id === "fire",
+          blockHint: "请点击手牌「火种」",
+          target: "#hand .card",
+          enter: (t) => { t.mark.blueCell = tutorialRecaptureCell(); t.mark.hp0 = tutorialRed().hp; },
+          done: (t) => !!t.mark.blueCell && ownerAt(t.mark.blueCell.c, t.mark.blueCell.r) === 0
+        },
+        {
+          title: "领地：格子的归属有什么用",
+          text: "棋盘底色就是<b>领地（格子归属）</b>：火种把范围内格子染成你的颜色；蓄光器 / 激光 / 柔光 建造时还会自动把脚下格染成你的领地。领地只是归属标记，<b>不会阻挡任何人移动或进入</b>。<br><b>领地的作用：</b><br>① <b>结构归属随格子走</b>：格子归谁，格上的结构就归谁；格子转中立，结构也随之中立。有归属时，正面结构只对所有者生效；负面结构对所有者不生效（免疫）、对别人生效；无归属时，结构一般对所有人生效，特例：蓄光器、激光、柔光无主时不生效，暗点、星点不分归属对所有人生效；死渊（黑底）、深渊与中心光门（紫底）不能被占领。<br>② 时代模式里按<b>光区格数</b>决定「最黯淡者」点选时代牌（进阶教学会讲）。<br>③ 玩家死亡后，其领地全部转为中立。",
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 我已了解，继续」",
+          target: "#tutorialActionBtn",
+          actionLabel: "▶ 我已了解，继续",
+          action: (t) => { t.mark.ack = true; },
+          done: (t) => !!t.mark.ack
+        },
+        {
+          title: "移动：去增幅场的位置",
+          text: () => {
+            const a = tutorialAnchors();
+            const rc = tutorialReturnCells();
+            return `点击 💨 <b>高速光行</b> 获得 +4 步；然后依次点击高亮格：<b>${coord(rc.P1.c, rc.P1.r)} → ${coord(a.A.c, a.A.r)} → ${coord(a.B.c, a.B.r)}</b>。<br>中间穿过的 ${coord(a.A.c, a.A.r)} 是你自己的光路，只需 0.5 步；终点 ${coord(a.B.c, a.B.r)} 是你领地里的空位。`;
+          },
+          allow: ["play", "cell"],
+          playCheck: (def) => def.id === "move4",
+          cellCheck: (c, r) => {
+            const a = tutorialAnchors();
+            const rc = tutorialReturnCells();
+            const p = tutorialRed().pos;
+            const x = tutorialRecaptureStand();
+            if (!a || !rc || !p || !x) return false;
+            if (p.c === x.c && p.r === x.r) return c === rc.P1.c && r === rc.P1.r;
+            if (p.c === rc.P1.c && p.r === rc.P1.r) return c === a.A.c && r === a.A.r;
+            if (p.c === a.A.c && p.r === a.A.r) return c === a.B.c && r === a.B.r;
+            return false;
+          },
+          blockHint: () => {
+            const a = tutorialAnchors();
+            const rc = tutorialReturnCells();
+            return `请先使用「高速光行」，再依次点击 ${coord(rc.P1.c, rc.P1.r)} → ${coord(a.A.c, a.A.r)} → ${coord(a.B.c, a.B.r)}`;
+          },
+          target: () => {
+            const a = tutorialAnchors();
+            const rc = tutorialReturnCells();
+            const p = tutorialRed().pos;
+            const x = tutorialRecaptureStand();
+            let cell = a.B;
+            if (p && x && p.c === x.c && p.r === x.r) cell = rc.P1;
+            else if (p && p.c === rc.P1.c && p.r === rc.P1.r) cell = a.A;
+            const cells = [tutorialCellSel(cell)];
+            return tutorialRed().hand.length ? ["#hand .card"].concat(cells) : cells;
+          },
+          done: () => { const a = tutorialAnchors(); const p = tutorialRed().pos; return !!a && !!p && p.c === a.B.c && p.r === a.B.r; }
+        },
+        {
+          title: "增幅场：建造",
+          text: () => { const a = tutorialAnchors(); return `点击 ✨ <b>增幅场</b>，建在脚下（${coord(a.B.c, a.B.r)}）。<br><b>建造时不触发</b>：要走出去再走回来才会触发。<br>走入增幅场：立即摸 3 张牌（若开启“时代”进阶玩法则摸牌数会受纪元/时代影响），并可从中额外复制 1 张，随后全部加入手牌；同一个增幅场对同一玩家每回合只触发一次；但注意：进入时手牌每超出上限 1 张，本次就少摸 1 张。`; },
+          allow: ["play"],
+          playCheck: (def) => def.id === "amplifier",
+          blockHint: "请点击手牌「增幅场」",
+          target: "#hand .card",
+          done: () => { const a = tutorialAnchors(); const s = structureAt(a.B.c, a.B.r); return !!s && s.type === "amplifier"; }
+        },
+        {
+          title: "增幅场：离开再走回",
+          text: () => { const a = tutorialAnchors(); return `上一步剩下的步数刚好够：走 <b>${coord(a.B.c, a.B.r)} → ${coord(a.A.c, a.A.r)} → ${coord(a.B.c, a.B.r)}</b>。走出去再走回来，增幅场才会触发；走进 ${coord(a.A.c, a.A.r)} 的光路只需 0.5 步。触发后请在弹窗里选 1 张复制。`; },
+          allow: ["cell"],
+          cellCheck: (c, r) => { const a = tutorialAnchors(); return !!a && ((c === a.A.c && r === a.A.r) || (c === a.B.c && r === a.B.r)); },
+          blockHint: () => { const a = tutorialAnchors(); return `请走 ${coord(a.B.c, a.B.r)} → ${coord(a.A.c, a.A.r)} → ${coord(a.B.c, a.B.r)}`; },
+          target: () => { const a = tutorialAnchors(); return [tutorialCellSel(a.A), tutorialCellSel(a.B)]; },
+          done: () => state.amplifierTriggeredThisTurn.length > 0 && !$("#copyModal").classList.contains("open")
+        },
+        {
+          title: "手牌上限 · 自由行动 · 稀有度",
+          text: "手牌上限 = 1 + 蓄光器数量（当前 1）。超过上限时<b>不能结束回合</b>，但其余行动完全自由：<b>随意使用手牌</b>（移动卡、火种、建造……），用移动卡给的步数在棋盘上走位（别走进死渊），或点每张牌右侧的「弃」直接弃掉，直到手牌不超过上限为止。<br>卡牌底色就是<b>稀有度</b>：白 1 / 蓝 2 / 紫 3 / 黄 5（详见右上角“手牌详解”，序号区间越窄越稀有）。<br>时代模式中，手牌稀有度合计 ≥ 13 时可发动「🔄 破弃」：以弃掉全部手牌为代价，立刻结束当前时代牌并直接指定一张新时代牌生效；按弃掉的稀有度从全卡池抽候选（13 → 二选一，14 → 三选一，每多 1 点多一张）。破弃不可连续使用：至少间隔 1 张时代牌（破弃换来的时代牌生效期间只有<b>破弃者本人</b>不能再次发动；<b>其他玩家仍可破弃这张牌</b>；「噤声」生效时所有人都不能破弃）。",
+          allow: ["play", "discard", "cell", "endTurn"],
+          blockHint: "手牌降到上限以内前不能结束回合：请把牌用掉或弃掉（可以走位、出牌）",
+          target: "#hand .card",
+          done: () => tutorialRed().hand.length <= handCap(0)
+        },
+        {
+          title: "光门：走到第一扇门的位置",
+          text: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `点击 👣 <b>初始光行</b> 获得 +1 步，然后点击高亮的 <b>${coord(g.G.c, g.G.r)}</b> 走过去。<br>接下来要在这条路线的两格上各建一扇光门——<b>光门要成对</b>才能互相传送。`; },
+          allow: ["play", "cell"],
+          playCheck: (def) => def.id === "move1",
+          cellCheck: (c, r) => { const g = tutorialGateCells(); return !!g && c === g.G.c && r === g.G.r; },
+          blockHint: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `请先使用「初始光行」，再点击高亮的 ${coord(g.G.c, g.G.r)}`; },
+          target: () => { const g = tutorialGateCells(); if (!g) return []; return tutorialRed().hand.length ? ["#hand .card", tutorialCellSel(g.G)] : [tutorialCellSel(g.G)]; },
+          enter: () => { tutorialEnsureHand(["move1", "gate", "move1", "gate"]); },   // 光门教学要用的一组牌一次补齐
+          done: () => { const g = tutorialGateCells(); const p = tutorialRed().pos; return !!g && !!p && p.c === g.G.c && p.r === g.G.r; }
+        },
+        {
+          title: "光门（一）：第一扇门",
+          text: "点击 🌀 <b>光门</b>，建在脚下。<br>光门规则：站在一扇光门上点「🌀 使用光门」，可瞬移到<b>同一分区</b>内的另一扇光门（有主的光门只认所有者，中立光门人人可用）；中心光门 <b>K11</b> 更特殊——站在 K11 上可传送到任意分区的光门，但它无法被任何人占领。<br>只有一扇门没法传送，所以还要再建一扇（另一扇要落在同一分区内）。",
+          allow: ["play"],
+          playCheck: (def) => def.id === "gate",
+          blockHint: "请点击手牌「光门」",
+          target: "#hand .card",
+          done: () => { const g = tutorialGateCells(); if (!g) return false; const s = structureAt(g.G.c, g.G.r); return !!s && s.type === "gate"; }
+        },
+        {
+          title: "光门（二）：再走一格",
+          text: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `点击 👣 <b>初始光行</b> 获得 +1 步，然后点击高亮的 <b>${coord(g.H.c, g.H.r)}</b> 走过去——它是第二扇光门的落点（与第一扇同一分区）。`; },
+          allow: ["play", "cell"],
+          playCheck: (def) => def.id === "move1",
+          cellCheck: (c, r) => { const g = tutorialGateCells(); return !!g && c === g.H.c && r === g.H.r; },
+          blockHint: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `请先使用「初始光行」，再点击高亮的 ${coord(g.H.c, g.H.r)}`; },
+          target: () => { const g = tutorialGateCells(); if (!g) return []; return tutorialRed().hand.length ? ["#hand .card", tutorialCellSel(g.H)] : [tutorialCellSel(g.H)]; },
+          done: () => { const g = tutorialGateCells(); const p = tutorialRed().pos; return !!g && !!p && p.c === g.H.c && p.r === g.H.r; }
+        },
+        {
+          title: "光门（三）：第二扇门",
+          text: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `点击 🌀 <b>光门</b>，在脚下的 ${coord(g.H.c, g.H.r)} 建第二扇。两扇光门在同一分区里，互相就是传送点。<br>光门亮度 3/3，可被激光或湮灭场摧毁——被毁掉一扇，传送就断了。`; },
+          allow: ["play"],
+          playCheck: (def) => def.id === "gate",
+          blockHint: "请点击手牌「光门」",
+          target: "#hand .card",
+          done: () => { const g = tutorialGateCells(); if (!g) return false; const s = structureAt(g.H.c, g.H.r); return !!s && s.type === "gate"; }
+        },
+        {
+          title: "光门（四）：传送过去",
+          text: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `现在你站在一扇光门上。点击右侧 <b>🌀 使用光门</b>，再点击高亮的 <b>${coord(g.G.c, g.G.r)}</b> 光门，即可瞬移过去。<br>传送不消耗步数；可传送的目标光门会用紫色描边标出。再点一次「取消传送」可以取消。`; },
+          allow: ["portal", "cell"],
+          // 本步只允许传送：先点「🌀 使用光门」进入传送模式，再点高亮光门；未进入传送模式时点格按走位处理，不能算过关
+          cellCheck: (c, r) => { const g = tutorialGateCells(); return !!g && !!state.portalMode && c === g.G.c && r === g.G.r; },
+          blockHint: () => { const g = tutorialGateCells(); if (!g) return TUTORIAL_NO_GATE_TEXT; return `请点击「🌀 使用光门」，再点击高亮的 ${coord(g.G.c, g.G.r)} 光门`; },
+          target: () => { const g = tutorialGateCells(); if (!g) return []; return state.portalMode ? tutorialCellSel(g.G) : ["#portalBtn", tutorialCellSel(g.G)]; },
+          done: () => { const g = tutorialGateCells(); const p = tutorialRed().pos; return !!g && !!p && p.c === g.G.c && p.r === g.G.r; }
+        },
+        {
+          title: "结束回合",
+          text: "点击右侧 <b>结束回合</b>。未用完的步数不会保留。<br>蓝方是陪练，轮到时只会直接跳过。",
+          allow: ["endTurn"],
+          blockHint: "请点击右侧「结束回合」",
+          target: "#endTurnBtn",
+          done: () => state.current === 0 && state.round >= 2
+        },
+        {
+          title: "回合开始与胜利条件",
+          text: "又回到你的回合。<b>回合开始</b>时：站在自己的光源或无主光源上可恢复 1 点亮度；每拥有 1 个水源 +1 步（站在自己水源/无主水源上再 +1 步）；每拥有 1 个光源摸 1 张牌。<br><b>亮度归0或失去全部光源与水源的玩家将死亡</b>；最后存活的玩家获胜。<br>点击「完成教学」结束本关。",
+          allow: [],
+          final: true
+        }
+      ]
+    };
+
+    const TUTORIAL_ADVANCED = {
+      label: "进阶教学",
+      doneText: "你已走过时代模式的四纪元之旅：时代牌二选一（最黯淡者点选 · 2:1 加权抽取）、烬度轨推进纪元、火种与光区、破弃（不可连续使用 · 至少间隔 1 张时代牌；冷却只限破弃者本人，其他玩家仍可破弃这张牌）、黎明 / 天光 / 黄昏 / 长夜各自的法则（天光站光源上火种衍生永久光源、黄昏烬度增量 ×2、长夜上限 −1 与边缘侵蚀）。<br>还有隐藏胜利与插曲纪元（星 / 遗迹 / 古典）——详见顶部「规则详解」「🎴 时代牌」「🃏 手牌详解」。",
+      steps: [
+        {
+          title: "落子：选初始光源（教学固定 D4）",
+          text: "点击棋盘上高亮的 <b>D4</b> 光源落子。正常开局时 8 个光源都可任选其一，这里为便于演示固定选 D4。这次开局火种不消耗亮度，会把它与上下左右四格染成你的领地。",
+          allow: ["cell"],
+          cellCheck: (c, r) => c === 3 && r === 3,
+          blockHint: "请点击高亮的 D4 光源（教学固定选 D4）",
+          target: '#board .cell[data-c="3"][data-r="3"]',
+          done: () => state.phase === "play"
+        },
+        {
+          title: "时代牌：二选一（2:1 加权抽取）",
+          text: "时代模式里每小节（5 回合）对应 1 张<b>时代牌</b>，对全场所有人生效；新牌生效时旧牌的效果失效，不叠加。<br>翻牌先亮出 2 张候选：由<b>最黯淡者</b>（光区格数最少的存活玩家，并列比亮度、仍并列则随机；本教学固定由你）点选一张——选中那张权重翻倍（2 : 1），再按权重抽取决定哪张<span>生效</span>，另一张洗回牌堆，详细抽取结果写入对局记录。<br>请在上方弹窗里点选一张（本教学固定候选：明澈 / 烈日）。",
+          allow: [],
+          blockHint: "请先在弹窗里点选一张时代牌",
+          target: "#epochChoiceOptions .epoch-choice-card",
+          enter: (t) => { t.mark.seq0 = state.turnSeq || 0; },
+          done: (t) => !!state.world.epoch.current && !awaitingChoice() && !state.transitioning
+            && state.current === 0 && state.phase === "play"
+            && (state.turnSeq || 0) > (t.mark.seq0 || 0)   // 等本回合补给（摸牌）真正结算完再进入下一步
+        },
+        {
+          title: "黎明纪元 · 认识顶部时代面板",
+          text: "顶部三项分别是：<b>纪元徽章</b>，显示当前纪元与节数进度——🌅黎明 4 节 → 🌤️天光 8 节 → 🌆黄昏 4 节 → 🌌长夜 ∞，开启插曲纪元时，天光与黄昏之间还可能插入 1 节星 / 遗迹 / 古典插曲纪元；鼠标悬停可看纪元法则。<b>烬度轨</b>：每个纪元从 8/20 起步，满 20 则无视节数立刻进入下一纪元。<b>当前时代牌与下一张预告</b>：显示本小节生效的时代牌，以及下一张将翻出的牌。右侧玩家卡上的「步 / 摸牌」会列出数值来源（纪元与时代牌的修正都在里面）。<br><b>黎明纪元法则</b>：全卡池可摸，但暗点 / 星点 / 激光 / 柔光 / 深渊 / 湮灭场权重减半、火种权重 ×2；每小节刷新最多 5 个临时黎明光源（脆弱光源 3/3，可被摧毁）与 5 个黎明水源——无主则下节消失，有主可固化到黄昏（同类场上同时 ≤8；本教学固定只刷 1 个黎明光源在 E3）；手牌上限 +2（你现在是 3）。",
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 我已了解，继续」",
+          target: ["#eraBadge", "#emberWrap", "#epochPanel"],
+          actionLabel: "▶ 我已了解，继续",
+          action: (t) => { t.mark.ack = true; },
+          done: (t) => !!t.mark.ack
+        },
+        {
+          title: "迁往黎明光源：去抢下它",
+          text: "黎明纪元每小节会刷新临时黎明光源：<b>无主</b>时下节就消失；用火种把它染成你的颜色，它就<b>固化</b>——不再随小节更替消失，一直保留到黄昏纪元开始才熄灭（黎明水源同理）。它计入「每光源摸 1 张牌」、让所在光区获得火种免疫；同时它是脆弱光源（3/3），可被激光 / 湮灭场摧毁。<br>现在去抢一个（本教学固定在 <b>E3</b> 刷出且无主）：点击 🥾 <b>迅捷光行</b>（+2 步），然后依次点击高亮格 <b>E4 → E3</b>。",
+          allow: ["play", "cell"],
+          playCheck: (def) => def.id === "move2",
+          cellCheck: (c, r) => {
+            const p = tutorialRed().pos; const d = TUTORIAL_DAWN_LIGHT;
+            if (!p) return false;
+            if (p.c === 3 && p.r === 3) return c === 4 && r === 3;       // D4 → E4
+            return p.c === 4 && p.r === 3 && c === d.c && r === d.r;    // E4 → E3（黎明光源）
+          },
+          blockHint: "请先使用「迅捷光行」，再依次点击 E4、E3",
+          target: () => {
+            const p = tutorialRed().pos;
+            const red = tutorialRed();
+            const hasMove2 = red.hand.some((card) => { const def = cardDef(card); return def && def.id === "move2"; });
+            if (p && p.c === 3 && p.r === 3) {
+              // 一步步锁：还没出「迅捷光行」时锁手牌；出牌后锁第一个高亮格 E4
+              return hasMove2 ? ["#hand .card", tutorialCellSel({ c: 4, r: 3 })] : [tutorialCellSel({ c: 4, r: 3 })];
+            }
+            // 到达 E4 后锁下一个高亮格 E3（黎明光源），不再把焦点留在手牌（火种）
+            return [tutorialCellSel(TUTORIAL_DAWN_LIGHT)];
+          },
+          enter: () => { tutorialRed().hand = [tutorialCard("move2"), tutorialCard("fire")]; },   // 本回合要用的两张牌一次发完
+          done: () => { const p = tutorialRed().pos; return !!p && p.c === TUTORIAL_DAWN_LIGHT.c && p.r === TUTORIAL_DAWN_LIGHT.r; }
+        },
+        {
+          title: "火种抢下黎明光源 · 固化",
+          text: "点击 🔥 <b>火种</b>：你脚下就是那盏<b>无主</b>的黎明光源——这一格还没有主人，火种会把脚下与上下左右的中立格一起染成你的领地（代价 1 点亮度、烬度 +1）。染上后这盏黎明光源<b>固化</b>：不再因小节更替消失，保留到黄昏纪元。<br>对比一下：站在自己有主的光区里放火种会被光区免疫（染不到格子）；对无主的黎明光源用火种，才能把它抢到手。<br>顺带记下<b>烬度轨</b>：+1 —— 每小节时钟基线 / 使用火种 / 建造暗点·深渊 / 任一结构被摧毁；+2 —— 玩家死亡；−1 —— 在自己光源上结束回合 / 两名玩家光区首次接壤（每对每局一次）；黄昏纪元 ×2；新时代牌生效时若烬度 >17 则锁定为 17；满 20 → 立刻进入下一纪元。",
+          allow: ["play"],
+          playCheck: (def) => def.id === "fire",
+          blockHint: "请点击手牌「火种」",
+          target: "#hand .card",
+          enter: (t) => { t.mark.hp0 = tutorialRed().hp; t.mark.ember0 = state.world.ember; },
+          done: () => {
+            const s = structureAt(TUTORIAL_DAWN_LIGHT.c, TUTORIAL_DAWN_LIGHT.r);
+            return !!s && s.type === "light" && s.source === "era:dawnLight" && ownerAt(TUTORIAL_DAWN_LIGHT.c, TUTORIAL_DAWN_LIGHT.r) === 0;
+          }
+        },
+        {
+          title: "压烬度：站在自己光源上结束回合 −1",
+          text: "烬度也能往回收：点击右侧 <b>结束回合</b>——你站在刚抢下的黎明光源上（它已归你，也算你的光源），<b>烬度 −1</b>。蓝方是陪练，它站在自己的光源上结束也会 −1，然后直接跳过。<br>回到你的回合时：站在光源上恢复 1 点亮度、每拥有 1 个光源摸 1 张牌（你现在有 2 个光源；本关第 2 步生效的「明澈」让每个光源额外再摸 1 张，所以每回合实际摸 <b>4</b> 张）。<br>这就是时代模式的节奏：有人用火种把世界推快，有人站灯把世界压慢。<br>（−1 的另一来源：两名玩家光区首次接壤，每对每局一次。）",
+          allow: ["endTurn"],
+          blockHint: "请点击右侧「结束回合」",
+          target: "#endTurnBtn",
+          enter: (t) => { t.mark.seq0 = state.turnSeq || 0; },
+          done: (t) => state.current === 0 && state.round >= 2 && !awaitingChoice() && !state.transitioning
+            && (state.turnSeq || 0) >= (t.mark.seq0 || 0) + 2   // 蓝方跳过（+1）再轮到红方本回合补给结算完（+1）才进下一步
+        },
+        {
+          title: "稀有度与破弃",
+          text: "卡牌底色就是<b>稀有度</b>：白 1 / 蓝 2 / 紫 3 / 黄 5（序号区间越窄越稀有，详见「🃏 手牌详解」）。<br><b>破弃</b>：手牌稀有度合计 ≥ 13 时可发动——弃光全部手牌并立刻结束当前时代牌，然后按稀有度从全卡池抽候选（恰好 13 → 二选一，每多 1 点多 1 张），由你直接指定 1 张生效、不再抽取。<br><b>不可连续使用</b>：至少间隔 1 张时代牌——破弃换来的时代牌生效期间不能再次破弃，翻出下一张时代牌后恢复。<b>冷却只针对破弃者本人</b>：他换来的这张牌，<b>其他玩家仍然可以发动破弃</b>（只要对方自己不在冷却中、手牌稀有度也够 13）；一旦被别的玩家换掉，原破弃者的冷却也随时代牌更替解除（相当于已隔了一张牌）。破弃只换牌，不重跑小节结算（不额外结算基线、侵蚀等）；「噤声」是全局禁令，生效时任何玩家都不能破弃。<br>这手 3 张黄牌稀有度合计 15 → 4 张候选（本教学固定候选：狂风 / 余温 / 新月 / 满月）。点击右侧 <b>🔄 破弃</b>，再在弹窗里指定一张。",
+          allow: ["reverse"],
+          blockHint: "请点击右侧「🔄 破弃」",
+          target: "#reverseBtn",
+          enter: () => { tutorialRed().hand = [tutorialCard("move15", 53), tutorialCard("amplifier", 66), tutorialCard("annihilation", 100)]; },
+          done: () => state.world.reverseCooldown && state.world.reverseCooldown[0] >= 0 && !awaitingChoice() && !state.world.epoch.pending
+        },
+        {
+          title: "把烬度推向 20（教学快进）",
+          text: () => `烬度现在是 <b>${state.world.ember}/${EMBER_MAX}</b>。正常对局里只能靠行为把烬度推到 20（加得最快的是不断用火种、建暗点 / 深渊、摧毁结构；玩家死亡 +2）；为了不让你干等，教学直接把它调到 <b>${EMBER_MAX - 1}/${EMBER_MAX}</b>。<br>点下面的按钮后看下一步：<b>${EMBER_MAX - 1} + 1 = ${EMBER_MAX}</b> → 世界会立刻进入下一纪元。`,
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 把烬度调到 19/20」",
+          target: "#tutorialActionBtn",
+          actionLabel: "▶ 把烬度调到 19/20",
+          action: (t) => tutorialFastEmber(t),
+          enter: () => { tutorialRed().hand = [tutorialCard("fire"), tutorialCard("fire")]; },   // 这一回合的两次火种（此时 / 黄昏）一次发完
+          done: (t) => !!t.mark.fast
+        },
+        {
+          title: "满 20 的瞬间：进入天光纪元，天光法则生效",
+          text: () => `再来一张 🔥 <b>火种</b>，还是站在你自己的光源上——点手牌使用它。<br>预测一下会发生什么：<br>① 范围内无中立格：不占地；<br>② 亮度 −1、烬度 +1 → <b>${EMBER_MAX - 1} + 1 = ${EMBER_MAX}</b> → 立刻进入下一纪元 <b>🌤️ 天光纪元</b>（烬度重新从 8/20 起步），旧时代牌回滚并翻出新纪元的第一张时代牌；<br>③ <b>天光法则</b>：「站在水源 / 光源上使用火种」时，会在与光区接壤的空闲中立格上<b>衍生一个永久光源 / 水源</b>（持续到长夜纪元开始时熄灭）——所以这次火种虽然不占地，却会多出一盏灯。`,
+          allow: ["play"],
+          playCheck: (def) => def.id === "fire",
+          blockHint: "请点击手牌「火种」",
+          target: "#hand .card",
+          done: () => state.world.eraId === "daylight"
+        },
+        {
+          title: "天光纪元的第一张时代牌（二选一）",
+          text: "世界已经进入 🌤️<b>天光纪元</b>：烬度重置为 8/20，旧时代牌的修正回滚，并立刻翻出新纪元的第一张时代牌。<br>照旧：在弹窗里点选更想要的一张（本教学固定候选：满月 / 新月）——选中那张权重翻倍，再 2:1 加权抽取。",
+          allow: [],
+          blockHint: "请先在弹窗里点选一张时代牌",
+          target: "#epochChoiceOptions .epoch-choice-card",
+          done: () => state.world.eraId === "daylight" && !!state.world.epoch.current && !awaitingChoice() && !state.world.epoch.pending && !state.transitioning && state.current === 0
+        },
+        {
+          title: "天光纪元 · 收获与法则",
+          text: () => {
+            const derived = Object.values(state.structures).filter((s) => s.source === "era:daylight");
+            return `刚才那一手火种的成果：${derived.length ? `在 <b>${derived.map((s) => coord(s.c, s.r)).join("、")}</b> 衍生出了一盏<b>永久光源</b>（图中高亮格）。它现在还是<b>中立</b>光源——把它所在格染成你的颜色就归你了（每拥有 1 个光源每回合多摸 1 张牌；含光源的光区免疫其他玩家火种）。注意：天光衍生物会在进入长夜纪元时熄灭。<br>` : ""}<b>天光纪元法则</b>：增幅场进入摸牌 3 → 5 张；蓄光器提供的手牌上限 1 → 2；每小节开始随机 1 个与光区相邻的空闲中立格自动并入；全卡池等权开放；与光源对应地，站在水源上使用火种可衍生水源。<br>离开黎明时：无主的临时资源已消失；你抢下并<b>固化</b>的那盏黎明光源仍然在（有主 → 保留到黄昏纪元开始才熄灭）；「手牌上限 +2」已回滚。`;
+          },
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 我已了解，继续」",
+          target: () => Object.values(state.structures).filter((s) => s.source === "era:daylight").map((s) => tutorialCellSel(s)),
+          actionLabel: "▶ 我已了解，继续",
+          action: (t) => { t.mark.ack = true; },
+          done: (t) => !!t.mark.ack
+        },
+        {
+          title: "快进：进入黄昏纪元",
+          text: "纪元顺序：黎明 → 天光 → 黄昏（4 节）→ 长夜（∞）。正常对局要等烬度满 20 或节数走完才换纪元；这里教学再次快进——直接进入 🌆<b>黄昏纪元</b>，并立刻翻出它的第一张时代牌。<br>（纪元更替时，黎明纪元的临时资源会熄灭，天光衍生物则要等到长夜才熄灭。）",
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 快进到黄昏纪元」",
+          target: "#tutorialActionBtn",
+          actionLabel: "▶ 快进到黄昏纪元",
+          action: (t) => tutorialFastEra(t),
+          done: (t) => !!t.mark.fast && state.world.eraId === "dusk"
+        },
+        {
+          title: "黄昏纪元的第一张时代牌（二选一）",
+          text: "新的时代牌候选已在弹窗里（本教学固定候选：长影 / 余温）。照旧点选一张，2:1 加权抽取生效。<br>注意：黄昏纪元里<b>所有烬度增量 ×2</b>——连翻牌后结算的小节时钟基线 +1 也会变成 +2。",
+          allow: [],
+          blockHint: "请先在弹窗里点选一张时代牌",
+          target: "#epochChoiceOptions .epoch-choice-card",
+          done: () => state.world.eraId === "dusk" && !!state.world.epoch.current && !awaitingChoice() && !state.world.epoch.pending && !state.transitioning && state.current === 0
+        },
+        {
+          title: "黄昏法则：烬度增量 ×2（再放一次火种）",
+          text: "点击 🔥 <b>火种</b>：你站的这一格（E3）原本是你的黎明光源，进入黄昏时它已熄灭（黎明纪元的所有临时资源，含已固化的，全部熄灭），但格子仍是你的领地、四周也都是你的领地——自己的格子不会被自己的火种重复染色，所以这次火种<b>染不到任何格子</b>；代价照常：亮度 −1。<br>猜猜这次烬度涨多少：在<b>黄昏纪元</b>，所有烬度增量翻倍——+1 变 <b>+2</b>，+2 变 +4，−1 变 −2。<br><b>黄昏法则</b>速览：黎明的临时资源熄灭；激光范围 +1、柔光范围 −1（下限 1）；暗点、深渊伤害 +1；手牌上限 −1（下限 1）；烬度增量 ×2。它的定位很清楚——长夜之前的动荡期。",
+          allow: ["play"],
+          playCheck: (def) => def.id === "fire",
+          blockHint: "请点击手牌「火种」",
+          target: "#hand .card",
+          enter: (t) => { t.mark.hp0 = tutorialRed().hp; t.mark.ember0 = state.world.ember; },
+          done: (t) => tutorialRed().hp < t.mark.hp0
+        },
+        {
+          title: "快进：进入最后的长夜纪元",
+          text: "最后一站：从 🌆黄昏 快进到 🌌<b>长夜纪元</b>（无固定时长），立刻翻出它的第一张时代牌。<br>进入长夜时，天光纪元衍生的永久光源 / 水源会全部熄灭——刚才你多出来的那盏灯也会退场（可以点击“隐藏棋子”观察棋盘）。",
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 快进到长夜纪元」",
+          target: "#tutorialActionBtn",
+          actionLabel: "▶ 快进到长夜纪元",
+          action: (t) => tutorialFastEra(t),
+          done: (t) => !!t.mark.fast && state.world.eraId === "longnight"
+        },
+        {
+          title: "长夜纪元的第一张时代牌（二选一）",
+          text: "长夜的候选（本教学固定候选：长夜微光 / 蜡封）。点选一张后，长夜的第一节会立刻结算：全员亮度上限 −1、地图边缘的空格开始出现侵蚀。",
+          allow: [],
+          blockHint: "请先在弹窗里点选一张时代牌",
+          target: "#epochChoiceOptions .epoch-choice-card",
+          done: () => state.world.eraId === "longnight" && !!state.world.epoch.current && !awaitingChoice() && !state.world.epoch.pending && !state.transitioning && state.current === 0
+        },
+        {
+          title: "长夜纪元 · 收割期",
+          text: () => `长夜法则：<br>① <b>每小节全员亮度上限 −1</b>（下限 1，超出立即裁剪）：你的亮度上限现在是 <b>${tutorialRed().maxHp}</b>（刚才是 5，长夜第一节 −1 后为 4）。<br>② <b>边缘侵蚀</b>：沿死渊环的空格每小节被侵蚀（本节新生 ${state.world.erosion ? state.world.erosion.length : 0} 个，图上黑底 ◾ 的小点），之后逐节更替：暗点 → 深渊 → 死渊；含光源的光区不会被侵蚀。<br>③ 卡池加入「脆弱光源」（101 号，3/3，可被摧毁，但计入每光源摸牌与光区保护）；<br>④ 长夜没有固定时长：烬度满 20 时不再推进纪元，而是立刻再执行一次上限削减；若全员亮度上限都已是 1（无可再削），改为立刻推进一次侵蚀更替（暗点→深渊→死渊）。`,
+          allow: [],
+          blockHint: "请点击引导条上的「▶ 我已了解，继续」",
+          target: ["#hpStat", "#emberWrap"],
+          actionLabel: "▶ 我已了解，继续",
+          action: (t) => { t.mark.ack = true; },
+          done: (t) => !!t.mark.ack
+        },
+        {
+          title: "进阶教学完成",
+          text: "四纪元速查：🌅<b>黎明</b>（布局期：全卡池低破坏、火种多、临时资源与手牌上限 +2）→ 🌤️<b>天光</b>（爆发期：站水源 / 光源上火种衍生永久资源、增幅场 3→5、蓄光器 1→2、并格）→ 🌆<b>黄昏</b>（动荡期：激光 / 暗点伤害 +1、柔光 −1、手牌上限 −1、烬度 ×2、临时资源熄灭）→ 🌌<b>长夜</b>（收割期：每节上限 −1、边缘侵蚀、脆弱光源），以及基于「守望者」的隐藏胜利——条件不公布，需自己探索。<br>每个纪元固定从 8/20 起步，满 20 立刻换纪元；时代牌每小节一换，二选一（最黯淡者点选、2:1 加权）且全场生效；破弃可反复用但不能连续（至少间隔 1 张时代牌）。<br>还有插曲纪元（星 / 遗迹 / 古典）——详见顶部「规则详解」「🃏 手牌详解」「🎴 时代牌」。<br>点击「完成教学」结束。",
+          allow: [],
+          final: true
+        }
+      ]
+    };
+
+    function tutorialDefOf(kind) { return kind === "advanced" ? TUTORIAL_ADVANCED : TUTORIAL_BASIC; }
+    function tutorialActive() { return !!(state && state.tutorial); }
+    function tutorialStepDef() {
+      if (!tutorialActive()) return null;
+      const def = tutorialDefOf(state.tutorial.kind);
+      return def ? def.steps[state.tutorial.index] || null : null;
+    }
+
+    // 动作闸门：教学步骤只放行本步允许的操作，其余给出提示并拦截
+    function tutorialGuard(action, detail) {
+      if (!tutorialActive()) return true;
+      // 陪练（AI）的操作不受教学限制
+      if (state.phase === "setup") {
+        const sp = state.players[state.setupPlayer];
+        if (sp && sp.isAI) return true;
+      } else if (state.players[state.current] && state.players[state.current].isAI) return true;
+      const t = state.tutorial;
+      const step = tutorialStepDef();
+      if (t.finished) { toast("教学已完成：请点击「返回开局设置」或「进入进阶教学」"); return false; }
+      if (!step) return true;
+      const allow = step.allow || [];
+      const hintSrc = step.blockHint || (step.final ? "请点击引导条上的「完成教学」或「跳过教学」" : "请按教学提示操作");
+      const hint = typeof hintSrc === "function" ? hintSrc() : hintSrc;
+      if (!allow.includes(action)) { toast(hint); return false; }
+      // 自由行动步的安全栏：教学里不允许把自己走进死渊 / 用火种燃尽自己
+      if (action === "cell" && state.phase === "play" && detail) {
+        const target = structureAt(detail.c, detail.r);
+        if (target && target.type === "deathAbyss") {
+          toast("死渊：进入会立即死亡——教学关里请留在安全格上");
+          return false;
+        }
+        // 目标格真实地形伤害（暗点 / 深渊，含纪元加成与减伤）≥ 当前亮度 → 踏入即熄灭，教学关里拦住
+        if (!state.portalMode) {
+          const p = currentPlayer();
+          const dmg = terrainDamage(target);
+          if (p && dmg > 0 && !crownImmune(p) && aiDamageTaken(p, dmg) >= p.hp) {
+            toast(`这一格是${TYPES[target.type].name}：进入会损失 ${aiDamageTaken(p, dmg)} 点亮度，你当前只有 ${p.hp} 点——教学关里请留在安全格上`);
+            return false;
+          }
+        }
+      }
+      if (action === "play" && detail && detail.action === "fire") {
+        const p = currentPlayer();
+        if (p && p.hp <= fireHpCost()) {
+          toast("火种要消耗 1 点亮度：你当前亮度不足，教学关里别燃尽自己");
+          return false;
+        }
+      }
+      const check = step[action + "Check"];
+      if (check) {
+        const ok = action === "cell" ? check(detail.c, detail.r) : check(detail);
+        if (!ok) { toast(hint); return false; }
+      }
+      return true;
+    }
+
+    function tutorialPump() {
+      if (!tutorialActive()) return;
+      const t = state.tutorial;
+      const def = tutorialDefOf(t.kind);
+      if (!def) return;
+      let guard = 0;
+      while (guard++ < 40) {
+        const step = def.steps[t.index];
+        if (!step) return;
+        if (!t.entered) {
+          t.entered = true;
+          if (step.enter) step.enter(t);
+        }
+        if (step.final) return;
+        if (step.done && step.done(t)) {
+          t.index += 1;
+          t.entered = false;
+          t.mark = {};
+          continue;
+        }
+        return;
+      }
+    }
+
+    // 目标聚焦：大正方形收缩到目标（每次步骤 / 目标变化时播一次；落位后由 .tutorial-target 常驻描边接续）
+    let tutorialFocusKey = "";
+    function tutorialHideFocus() {
+      tutorialFocusKey = "";
+      const box = $("#tutorialFocus");
+      if (!box) return;
+      box.classList.remove("run");
+      box.hidden = true;
+    }
+    function tutorialFocusTo(el) {
+      const box = $("#tutorialFocus");
+      if (!box || !el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) { box.hidden = true; return; }
+      box.hidden = false;
+      box.style.left = `${Math.round(r.left)}px`;
+      box.style.top = `${Math.round(r.top)}px`;
+      box.style.width = `${Math.round(r.width)}px`;
+      box.style.height = `${Math.round(r.height)}px`;
+      box.classList.remove("run");
+      void box.offsetWidth;   // 强制重排，让动画可重播
+      box.classList.add("run");
+    }
+    function tutorialUI() {
+      const bar = $("#tutorialBar");
+      if (!bar) return;
+      const topBtn = $("#tutorialBtnTop");
+      const modalTip = $("#epochChoiceTutorial");
+      if (modalTip) { modalTip.hidden = true; modalTip.innerHTML = ""; }
+      document.querySelectorAll(".tutorial-target").forEach((el) => el.classList.remove("tutorial-target"));
+      if (!tutorialActive()) {
+        bar.hidden = true;
+        if (topBtn) topBtn.textContent = "🎓 教学";
+        tutorialHideFocus();
+        return;
+      }
+      const t = state.tutorial;
+      const def = tutorialDefOf(t.kind);
+      const step = def ? def.steps[t.index] : null;
+      if (!step) { bar.hidden = true; tutorialHideFocus(); return; }
+      bar.hidden = false;
+      if (topBtn) topBtn.textContent = "🚪 退出教学";
+      $("#tutorialStep").textContent = `${def.label} · 第 ${t.index + 1} / ${def.steps.length} 步`;
+      $("#tutorialTitle").textContent = step.title;
+      $("#tutorialText").innerHTML = typeof step.text === "function" ? step.text() : step.text;
+      $("#tutorialFinishBtn").hidden = !step.final;
+      const actBtn = $("#tutorialActionBtn");
+      actBtn.hidden = !step.action;
+      if (step.action) actBtn.textContent = typeof step.actionLabel === "function" ? step.actionLabel() : (step.actionLabel || "▶ 继续");
+      const targets = typeof step.target === "function" ? step.target() : step.target;
+      const list = targets ? [].concat(targets) : [];
+      list.forEach((sel) => document.querySelectorAll(sel).forEach((el) => el.classList.add("tutorial-target")));
+      // 弹窗类步骤：先把本步的标题与讲解临时放进弹窗文本区（会撑高弹窗，必须先于聚焦定位）
+      if (modalTip && $("#epochChoiceModal").classList.contains("open")) {
+        modalTip.hidden = false;
+        modalTip.innerHTML = `<div class="tutorial-inline-title">🎓 ${step.title}</div>${typeof step.text === "function" ? step.text() : step.text}`;
+      }
+      // 聚焦动画：只在步骤或首要目标变化时播放
+      const firstEl = list.length ? document.querySelector(list[0]) : null;
+      const focusKey = firstEl ? `${t.kind}:${t.index}:${firstEl.id || (firstEl.dataset && firstEl.dataset.c !== undefined ? "cell:" + firstEl.dataset.c + "," + firstEl.dataset.r : firstEl.className)}` : "";
+      if (!focusKey) { tutorialHideFocus(); }
+      else if (focusKey !== tutorialFocusKey) {
+        tutorialFocusKey = focusKey;
+        tutorialFocusTo(firstEl);
+      }
+    }
+
+    function clearTutorial() {
+      if (state && state.tutorial) state.tutorial = null;
+      const bar = $("#tutorialBar");
+      if (bar) bar.hidden = true;
+      document.querySelectorAll(".tutorial-target").forEach((el) => el.classList.remove("tutorial-target"));
+      const topBtn = $("#tutorialBtnTop");
+      if (topBtn) topBtn.textContent = "🎓 教学";
+      tutorialHideFocus();
+    }
+
+    function startTutorial(kind) {
+      clearAutoEnd();
+      clearAI();
+      clearFlashes();
+      tutorialHideFocus();
+      document.querySelectorAll(".modal").forEach((m) => m.classList.remove("open"));
+      const options = kind === "advanced"
+        ? { eraMode: true, interlude: false, seed: 20261121, ai: true, aiAll: false, aiLevel: "gentle", aiTendencies: ["altruist"] }
+        : { eraMode: false, interlude: false, seed: 1, ai: true, aiAll: false, aiLevel: "gentle", aiTendencies: ["altruist"] };
+      state = createGame(2, false, false, options);
+      state.tutorial = { kind, index: 0, entered: false, finished: false, mark: {} };
+      territoryMode = "light";
+      piecesVisible = true;
+      addLog(kind === "advanced"
+        ? "🎓 进阶教学开始（时代模式）：2 人教学局，蓝方为只跳过回合的陪练。"
+        : "🎓 基础教学开始：2 人教学局，蓝方为只跳过回合的陪练。");
+      render();
+      aiKick(800);
+    }
+
+    let tutorialChoiceInGame = false;      // 本次打开教学选择弹窗时是否正在对局中（决定是否要二次确认）
+    let pendingTutorialKind = null;        // 二次确认后要进入的教学关
+    function openTutorialChoice() {
+      tutorialChoiceInGame = !!(state && !state.gameOver && !state.tutorial && !$("#setupModal").classList.contains("open") && !$("#tutorialDoneModal").classList.contains("open"));
+      $("#tutorialChoiceNote").innerHTML = tutorialChoiceInGame
+        ? "⚠️ 开始教学会结束当前对局，且无法恢复。选择要进入的教学关（2 人，蓝方为只跳过回合的陪练）："
+        : "选择一个教学关。教学使用真实规则的一局（2 人，蓝方为只跳过回合的陪练），按提示一步步操作即可。";
+      $("#tutorialChoiceModal").classList.add("open");
+    }
+    // 选择教学关：对局进行中先弹二次确认，确认后才真正重开教学
+    function requestTutorial(kind) {
+      if (tutorialChoiceInGame) {
+        pendingTutorialKind = kind;
+        const label = kind === "advanced" ? "进阶教学" : "基础教学";
+        $("#tutorialConfirmText").innerHTML = `开始「${label}」会结束当前对局，且无法恢复。确定要进入吗？`;
+        $("#tutorialConfirmModal").classList.add("open");
+        return;
+      }
+      $("#tutorialChoiceModal").classList.remove("open");
+      startTutorial(kind);
+    }
+
+    function tutorialFinish() {
+      if (!tutorialActive()) return;
+      const t = state.tutorial;
+      t.finished = true;
+      const def = tutorialDefOf(t.kind);
+      $("#tutorialDoneTitle").textContent = t.kind === "advanced" ? "🌌 进阶教学完成" : "🎓 基础教学完成";
+      $("#tutorialDoneText").innerHTML = def.doneText;
+      $("#tutorialDoneAdvanced").style.display = t.kind === "basic" ? "" : "none";
+      $("#tutorialDoneModal").classList.add("open");
+    }
+
     $("#playerSegments").addEventListener("click", (event) => {
       const button = event.target.closest("[data-count]");
       if (!button) return;
@@ -5296,6 +6786,7 @@
       renderAIStats();
     });
     $("#newGameBtn").addEventListener("click", openSetup);
+    $("#exportLogBtn").addEventListener("click", exportGameLog);
     $("#territoryBtn").addEventListener("click", () => {
       if (!state) {
         toast("请先开始对局");
@@ -5310,8 +6801,13 @@
         return;
       }
       piecesVisible = !piecesVisible;
-      addLog(piecesVisible ? "棋子显示已恢复。" : "棋子已隐藏（仅便于观察局面）。");
       render();
+    });
+    $("#coordsBtn").addEventListener("click", () => {
+      coordsVisible = !coordsVisible;
+      $("#boardShell").classList.toggle("coords-off", !coordsVisible);
+      $("#coordsBtn").textContent = coordsVisible ? "🔢 坐标轴：开" : "🔢 坐标轴：关";
+      if (state) render();
     });
     $("#restartBtn").addEventListener("click", openSetup);
     $("#inspectBtn").addEventListener("click", () => $("#endModal").classList.remove("open"));
@@ -5323,6 +6819,10 @@
     document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $("#" + button.dataset.close).classList.remove("open")));
     $("#endTurnBtn").addEventListener("click", endTurn);
     $("#autoEndBtn").addEventListener("click", () => {
+      if (tutorialActive()) {
+        toast("教学关中「自动结束」已固定关闭");
+        return;
+      }
       if (!state) {
         toast("请先开始对局");
         return;
@@ -5350,12 +6850,13 @@
       if (state && !state.gameOver) aiKick(60);
     });
     $("#portalBtn").addEventListener("click", () => {
+      if (!tutorialGuard("portal")) return;
       if (state.portalMode) state.portalMode = false;
       else if (portalTargets().length) state.portalMode = true;
       else toast("这里没有可用的目标光门");
       render();
     });
-    $("#skipCopyBtn").addEventListener("click", () => { $("#copyModal").classList.remove("open"); addLog("玩家放弃复制卡牌。"); });
+    $("#skipCopyBtn").addEventListener("click", () => { $("#copyModal").classList.remove("open"); addLog("玩家放弃复制卡牌。"); render(); });
     $("#epochCardsBtn").addEventListener("click", () => { renderEpochCatalog(); $("#epochCatalogModal").classList.add("open"); });
     $("#reverseBtn").addEventListener("click", useReverseCard);
     $("#epochActionBtn").addEventListener("click", () => {
@@ -5371,6 +6872,43 @@
     $("#stargazeSkipBtn").addEventListener("click", closeStargaze);
     $("#refractionSkipBtn").addEventListener("click", closeRefraction);
     $("#trimWickCancelBtn").addEventListener("click", () => { closeTrimWickModal(); render(); });
+
+    // 教学关入口与引导条按钮
+    $("#tutorialBtn").addEventListener("click", () => startTutorial("basic"));
+    $("#tutorialAdvBtn").addEventListener("click", () => startTutorial("advanced"));
+    $("#tutorialBtnTop").addEventListener("click", () => {
+      if (tutorialActive()) {
+        clearAutoEnd();
+        clearAI();
+        clearTutorial();
+        render();
+        openSetup();
+        return;
+      }
+      openTutorialChoice();
+    });
+    $("#basicTutorialBtn").addEventListener("click", () => requestTutorial("basic"));
+    $("#advancedTutorialBtn").addEventListener("click", () => requestTutorial("advanced"));
+    $("#tutorialChoiceCancel").addEventListener("click", () => { pendingTutorialKind = null; $("#tutorialChoiceModal").classList.remove("open"); });
+    $("#tutorialConfirmCancel").addEventListener("click", () => { pendingTutorialKind = null; $("#tutorialConfirmModal").classList.remove("open"); });
+    $("#tutorialConfirmOk").addEventListener("click", () => {
+      const kind = pendingTutorialKind || "basic";
+      pendingTutorialKind = null;
+      $("#tutorialConfirmModal").classList.remove("open");
+      $("#tutorialChoiceModal").classList.remove("open");
+      startTutorial(kind);
+    });
+    $("#tutorialSkipBtn").addEventListener("click", () => { clearAutoEnd(); clearAI(); clearTutorial(); render(); openSetup(); });
+    $("#tutorialActionBtn").addEventListener("click", () => {
+      if (!tutorialActive()) return;
+      const step = tutorialStepDef();
+      if (!step || !step.action) return;
+      step.action(state.tutorial);
+      render();
+    });
+    $("#tutorialFinishBtn").addEventListener("click", tutorialFinish);
+    $("#tutorialDoneClose").addEventListener("click", () => { $("#tutorialDoneModal").classList.remove("open"); openSetup(); });
+    $("#tutorialDoneAdvanced").addEventListener("click", () => { $("#tutorialDoneModal").classList.remove("open"); startTutorial("advanced"); });
 
     createBoard();
   </script>
